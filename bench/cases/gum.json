@@ -1,0 +1,70 @@
+{
+  "repo": "gum",
+  "cases": [
+    {
+      "name": "--level",
+      "doc": "README.md",
+      "change": "7d51fd8b7341882493ae22f2cf5b32a601d1d3c7",
+      "fix": "12ef4d30853c27e3dfbfaefe91e2ec9fb9b893c0",
+      "commits_between": 2,
+      "change_subject": "feat: add log command (#449)",
+      "fix_subject": "docs(log): add log to the readme"
+    },
+    {
+      "name": "--password",
+      "doc": "README.md",
+      "change": "d48959d5281b66fdbf6a063e0f694875fd79d023",
+      "fix": "cdd7b7b6ba8ac721cfd76687770a5a1788ab9d78",
+      "commits_between": 2,
+      "change_subject": "test: Add test suite",
+      "fix_subject": "docs: document --password flag for gum input"
+    },
+    {
+      "name": "--value",
+      "doc": "README.md",
+      "change": "11e7e18256861ea9d0cff3bbcc97bf905781cade",
+      "fix": "74ef27748646a9dcaff624c6eec885bb92e99a62",
+      "commits_between": 27,
+      "change_subject": "docs(examples): Add example of conventional commit script",
+      "fix_subject": "docs: customization flags"
+    },
+    {
+      "name": "--placeholder",
+      "doc": "README.md",
+      "change": "92a2d312910f6ccb428136a686dab5d9c4d8f183",
+      "fix": "e72857b7376355ab30629dd1968983e741cac303",
+      "commits_between": 33,
+      "change_subject": "Initial commit",
+      "fix_subject": "docs: Add some examples of how to use `gum` in workflows"
+    },
+    {
+      "name": "--border-foreground",
+      "doc": "README.md",
+      "change": "e2854d5b23d32c1b8686f014469b87de340cd58c",
+      "fix": "e72857b7376355ab30629dd1968983e741cac303",
+      "commits_between": 26,
+      "change_subject": "feat: add `example/demo.sh` to showcase functionality",
+      "fix_subject": "docs: Add some examples of how to use `gum` in workflows"
+    },
+    {
+      "name": "--color",
+      "doc": "README.md",
+      "change": "e2854d5b23d32c1b8686f014469b87de340cd58c",
+      "fix": "e72857b7376355ab30629dd1968983e741cac303",
+      "commits_between": 26,
+      "change_subject": "feat: add `example/demo.sh` to showcase functionality",
+      "fix_subject": "docs: Add some examples of how to use `gum` in workflows"
+    },
+    {
+      "name": "node_modules",
+      "doc": "README.md",
+      "change": "d8ac24bcc66fce3aed326bf555636b58b04d5b19",
+      "fix": "e72857b7376355ab30629dd1968983e741cac303",
+      "commits_between": 17,
+      "change_subject": "fix: ignore `node_modules` by default",
+      "fix_subject": "docs: Add some examples of how to use `gum` in workflows",
+      "skip": "a folder name in an ignore list, not an item the docs list"
+    }
+  ],
+  "reviewed": "2026-11-26: each case's code and doc lines checked by hand; skipped cases say why"
+}

@@ -1,0 +1,32 @@
+# Added by `docnevis init`. Pull requests: report the docs they make outdated and fail the
+# check until the docs are right. Pushes to main: open or update a pull request with
+# the doc fixes (rebuilt sections, AI text fixes for review).
+name: Docs
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  # One run per branch at a time: a newer push waits, and replaces an older waiting run.
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  docnevis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # needed to compare a pull request with its base
+      - uses: docnevis/docnevis@main
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        with:
+          mode: ${{ github.event_name == 'push' && 'pr' || 'report' }}
+          fail-on: ${{ github.event_name == 'push' && 'never' || 'any' }}

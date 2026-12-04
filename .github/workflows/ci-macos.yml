@@ -1,0 +1,33 @@
+name: CI (macOS)
+
+# The tests on macOS, apart from the main CI: GitHub's macOS runners are often not
+# available (a job waits, then is cancelled), and that must not mark a change as failing.
+# A run that could not start can be run again from the Actions tab (or `gh run rerun`).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14.10"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.13.6"
+      - name: Install
+        run: uv sync --locked --python ${{ matrix.python }}
+      - name: Test
+        run: uv run pytest

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "decisions": [
+    {
+      "doc": "docs/configuration.md",
+      "kind": "unknown",
+      "fact_type": "env_var",
+      "names": [
+        "docnevisproviderlocalbaseurl"
+      ],
+      "block": "323f127f2e969232",
+      "reason": "`DOCNEVIS_PROVIDER_LOCAL_BASE_URL` is not presented as a fixed variable. It is a worked example of the `DOCNEVIS_PROVIDER_<NAME>_<SETTING>` pattern, where LOCAL is a user-chosen provider name. A variable built from a pattern like this would not show up in a list of literal env var names, so its absence from the code's list does not make the example wrong. The facts give no sign that the pattern itself was removed.",
+      "by": "claude-opus-5-5",
+      "date": "2026-12-03"
+    },
+    {
+      "doc": "docs/how-it-works.md",
+      "kind": "unknown",
+      "fact_type": "cli_option",
+      "names": [
+        "limit"
+      ],
+      "block": "489ce56cda8bae06",
+      "reason": "`--limit` here is a hypothetical example showing that a flag and an argument with the same word count as two items. It does not claim the CLI has a `--limit` option, so the text is correct as it is.",
+      "by": "claude-opus-5-5",
+      "date": "2026-12-03"
+    }
+  ]
+}

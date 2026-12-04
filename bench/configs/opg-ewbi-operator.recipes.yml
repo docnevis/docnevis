@@ -1,0 +1,25 @@
+# DocNevis recipes: search rules written by AI and accepted only after they
+# reproduced the AI's verified facts exactly.
+# Re-learn with `docnevis recipes learn`.
+version: 1
+recipes:
+- fact_type: k8s_resource
+  glob: api/**/*_types.go
+  pattern: ^// \+kubebuilder:object:root=true\n(?:(?://[^\n]*)?\n)*?(?:// \+kubebuilder:resource:shortName=(?P<short_name>[^,\s]+)[^\n]*\n(?:(?://[^\n]*)?\n)*?)?type
+    (?P<name>\w+) struct\b
+  exclude:
+    name: .*List
+  written_by: claude-opus-5-5
+  verified:
+    commit: 7dd492a32d2aaab01e752f0ea73ccc11aa157a5c
+    facts: 7
+    date: '2026-10-28'
+- fact_type: reconciler
+  glob: internal/controller/**/*_controller.go
+  pattern: ^type (?P<name>\w+Reconciler) struct \{[\s\S]*?^\s*For\(&\w+\.(?P<watches>\w+)\{
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 7dd492a32d2aaab01e752f0ea73ccc11aa157a5c
+    facts: 7
+    date: '2026-10-28'

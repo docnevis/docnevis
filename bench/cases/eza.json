@@ -1,0 +1,61 @@
+{
+  "repo": "eza",
+  "cases": [
+    {
+      "name": "--totalsize",
+      "doc": "README.md",
+      "change": "0410b1895dca4a00f1c68e28707bc9365f7c6712",
+      "fix": "05d605467f44fd5c88ac25fb940632f92e8328da",
+      "commits_between": 3,
+      "change_subject": "feat: added recursive directory parser",
+      "fix_subject": "docs(readme): added flag to readme"
+    },
+    {
+      "name": "--prefix",
+      "doc": "README.md",
+      "change": "fff4f62ffa6c6f704291c3aa47f3db3f88ccd031",
+      "fix": "5c1b9a9dbc326b2492278c755a357594daeea312",
+      "commits_between": 461,
+      "change_subject": "test(itest): disable gif rendering",
+      "fix_subject": "docs(readme): add zsh with homebrew part to completions section",
+      "skip": "a Homebrew flag (brew --prefix) in install steps, not one of eza's"
+    },
+    {
+      "name": "--only-files",
+      "doc": "README.md",
+      "change": "7edd62d31eed364dd77bf457379d0e763be68458",
+      "fix": "34ae54ba9393b4e86dcc052ac0c860858e0ce7c9",
+      "commits_between": 4,
+      "change_subject": "feat: listing files only using '--only-files' flag",
+      "fix_subject": "docs: documenting --only-files"
+    },
+    {
+      "name": "--git-repos-no-status",
+      "doc": "README.md",
+      "change": "07da3fbe8c6e4e3fb2a421b3dc50244fafad48b5",
+      "fix": "32f0fab50635dda6336a1108f45ae6995caffe1a",
+      "commits_between": 382,
+      "change_subject": "feat(git): zsh add git-status-.* completions",
+      "fix_subject": "docs(no-git): add ignored flags to readme"
+    },
+    {
+      "name": "--blocksize",
+      "doc": "man/eza.1.md",
+      "change": "f95adf33d0e7c7e36a59a6aac58be5d8d007bcb1",
+      "fix": "86a83b046a9b12823959c976b20b6d5c62315081",
+      "commits_between": 1,
+      "change_subject": "doc(help): --blocksize, new description",
+      "fix_subject": "doc(man): --blocksize, new description"
+    },
+    {
+      "name": "--width",
+      "doc": "README.md",
+      "change": "1fe33087cb01ad6644a47359753f9d9e4a5564f9",
+      "fix": "c91318d377716970c0dc3005c5ed62fed58e032e",
+      "commits_between": 1,
+      "change_subject": "feat: Add -w/--width to help string",
+      "fix_subject": "feat: Add -w/--width to README"
+    }
+  ],
+  "reviewed": "2026-11-27: each case's code and doc lines checked by hand; skipped cases say why"
+}

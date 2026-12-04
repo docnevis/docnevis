@@ -1,0 +1,22 @@
+# Repositories the bench reads, each at a fixed commit, with the items its labels say the
+# code defines (labels/<name>.json). The sample repositories' commits change when they are
+# published from fresh repositories (step 12.3): update them here then.
+repos:
+  - name: sample-c
+    github: docnevis/sample-c
+    commit: 2e95a26171f64c01347e6a089914abc656a6304d
+  - name: sample-js
+    github: docnevis/sample-js
+    commit: 2034a2ea9fc84edcc385c40650401c6a91442e78
+  - name: sample-python
+    github: docnevis/sample-python
+    commit: 1c823e93045ae57d146d36b3ad76f77d1d43cfc5
+  - name: sample-go
+    github: docnevis/sample-go
+    commit: de7977f09198e7800fcac5f5f753bd168c2d5ce2
+  - name: opg-ewbi-operator
+    github: neonephos-katalis/opg-ewbi-operator
+    # The merge of PR #81, which added the seventh resource (ConsumptionMonitoring).
+    commit: 7dd492a32d2aaab01e752f0ea73ccc11aa157a5c
+    config: configs/opg-ewbi-operator.yml
+    recipes: configs/opg-ewbi-operator.recipes.yml

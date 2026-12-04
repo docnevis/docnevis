@@ -1,0 +1,31 @@
+# The operator's fact types for the bench (the repository has no DocNevis config).
+version: 1
+llm:
+  providers:
+    claude:
+      type: anthropic
+  route:
+    read:
+      provider: claude
+      model: claude-haiku-5-5
+    rules:
+      provider: claude
+      model: claude-opus-5-5
+    write:
+      provider: claude
+      model: claude-opus-5-5
+fact_types:
+  k8s_resource:
+    describe: 'A Kubernetes custom resource kind defined by the operator: a Go struct marked with +kubebuilder:object:root=true that is not a List type.'
+    fields:
+    - name
+    - short_name
+    look_in:
+    - api/operator/v1beta1/*_types.go
+  reconciler:
+    describe: A controller-runtime reconciler struct (name ends in Reconciler) and the custom resource kind it watches via For(...).
+    fields:
+    - name
+    - watches
+    look_in:
+    - internal/controller/*_controller.go
