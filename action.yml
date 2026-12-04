@@ -104,8 +104,10 @@ runs:
     # Saved even when the run stops on an API error or the check fails on findings: the
     # answers this run paid for are reused by the next one (actions/cache alone saves only
     # after a successful job).
+    # Only when there is something to save: a quiet run (everything from stored readings) makes no
+    # AI calls, and saving an empty folder would only print a warning.
     - name: Save AI answers for the next run
-      if: always()
+      if: always() && hashFiles('.docnevis/cache/**') != ''
       uses: actions/cache/save@v6
       with:
         path: .docnevis/cache

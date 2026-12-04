@@ -481,7 +481,9 @@ def test_action_metadata() -> None:
     # The answers a run paid for are kept even when it fails (an API error, or findings).
     steps = action["runs"]["steps"]
     save = next(s for s in steps if str(s.get("uses", "")).startswith("actions/cache/save"))
-    assert save["if"] == "always()" and steps.index(save) > steps.index(run_step)
+    # ... and only when there is something to save (a quiet run makes no AI calls).
+    assert save["if"].startswith("always() && hashFiles('.docnevis/cache/**')")
+    assert steps.index(save) > steps.index(run_step)
     assert "run_id" in save["with"]["key"]  # a new entry each run (keys cannot be overwritten)
     # A run stopped at its limit (exit code 3) still reports and comments, then the check fails.
     assert "3" in run_step["run"] and "stopped=" in run_step["run"]
