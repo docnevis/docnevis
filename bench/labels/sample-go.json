@@ -1,6 +1,6 @@
 {
   "repo": "sample-go",
-  "commit": "de7977f09198e7800fcac5f5f753bd168c2d5ce2",
+  "commit": "b3e36b39e3f87826e187667c6011410079c61a08",
   "made": "drafted from the recipes on 2026-11-26 (`bench.py label`); every kind's names checked against the code by independent searches on 2026-11-26. Loosely defined kinds follow the kind's description in the repository's config.",
   "kinds": {
     "api_route": {

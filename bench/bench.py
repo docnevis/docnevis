@@ -67,6 +67,13 @@ def tree(spec: dict[str, Any], source: Path | None) -> Path:
     if source is None and not clone.is_dir():
         clone.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["gh", "repo", "clone", spec["github"], str(clone), "--", "-q"], check=True)
+    have = subprocess.run(
+        ["git", "-C", str(clone), "cat-file", "-e", f"{spec['commit']}^{{commit}}"],
+        capture_output=True,
+    )
+    if have.returncode != 0:
+        # A clone made earlier lacks a newer pin (the samples' bench-2026-11-13 snapshots).
+        subprocess.run(["git", "-C", str(clone), "fetch", "-q", "--tags", "origin"], check=True)
     archive = subprocess.run(
         ["git", "-C", str(clone), "archive", spec["commit"]], capture_output=True, check=True
     ).stdout

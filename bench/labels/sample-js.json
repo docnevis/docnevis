@@ -1,6 +1,6 @@
 {
   "repo": "sample-js",
-  "commit": "2034a2ea9fc84edcc385c40650401c6a91442e78",
+  "commit": "486229e00d8c743a4b8cbac6d4e133e27dee09fe",
   "made": "drafted from the recipes on 2026-11-26 (`bench.py label`); every kind's names checked against the code by independent searches on 2026-11-26. Loosely defined kinds follow the kind's description in the repository's config.",
   "kinds": {
     "cli_command": {

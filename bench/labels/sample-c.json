@@ -1,6 +1,6 @@
 {
   "repo": "sample-c",
-  "commit": "2e95a26171f64c01347e6a089914abc656a6304d",
+  "commit": "24b6ce7193f396b81426412280ca8c5fc038c147",
   "made": "drafted from the recipes on 2026-11-26 (`bench.py label`); every kind's names checked against the code by independent searches on 2026-11-26. Loosely defined kinds follow the kind's description in the repository's config.",
   "kinds": {
     "public_api_function": {
