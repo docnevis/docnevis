@@ -397,18 +397,29 @@ def _code_like(name: str) -> bool:
     return "_" in name or any(c.isdigit() for c in name) or any(c.isupper() for c in name[1:])
 
 
-def exact_mentions(doc: str, fact_type: str, text: str, known: list[Fact]) -> list[Claim]:
+def exact_mentions(
+    doc: str, fact_type: str, text: str, known: list[Fact], *, loose: bool = True
+) -> list[Claim]:
     """Mentions of known names found by exact search, to back up the AI's reading.
 
     A name counts where it is code-formatted, or anywhere when it looks like an identifier
     (`kv_store`, `ConsumptionMonitoring`), so plain words such as "list" or "set" in a
     sentence are not mistaken for commands. The AI still finds old and loosely written names.
+    Items named per parent or package (`run --refresh`, `build (@pinboard/core)`) are also
+    found by their bare name in code (`--refresh` in the `run` section), as docs write them;
+    which item a bare name is, is decided like any mention (by its section or line). So is
+    a flag's negated form (`--no-sections` for `--sections`). `loose=False` searches the full
+    names only (for removed items: another command's `--docs` is not the removed one).
     """
+    names = {fact.name for fact in known}
+    if loose:
+        names |= {fact.bare for fact in known}
+        names |= {f"--no-{name[2:]}" for name in names if name.startswith("--")}
     found = []
     for n, line in enumerate(text.splitlines(), 1):
         spans = " ".join(code_spans(line))
-        for fact in known:
-            pattern = rf"(?<![A-Za-z0-9_-]){re.escape(fact.name)}(?![A-Za-z0-9_-])"
-            if re.search(pattern, spans) or (_code_like(fact.name) and re.search(pattern, line)):
-                found.append(Claim(doc, fact_type, n, fact.name, line.strip()))
+        for name in sorted(names):
+            pattern = rf"(?<![A-Za-z0-9_-]){re.escape(name)}(?![A-Za-z0-9_-])"
+            if re.search(pattern, spans) or (_code_like(name) and re.search(pattern, line)):
+                found.append(Claim(doc, fact_type, n, name, line.strip()))
     return found

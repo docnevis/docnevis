@@ -310,6 +310,14 @@ def test_match_fact_by_field_value_and_alias() -> None:
     assert match_fact("Pa", [flag]) is None  # short field values never match
 
 
+def test_a_field_value_several_items_share_names_none_of_them() -> None:
+    children = [
+        Fact("cli_command", f"recipes {sub}", {"parent": "recipes"}) for sub in ("check", "learn")
+    ]
+    assert match_fact("recipes", children) is None
+    assert match_fact("recipes", children[:1]) is children[0]
+
+
 def test_example_code_is_not_a_list_but_a_tree_is() -> None:
     doc = "\n".join(
         [
@@ -1289,3 +1297,71 @@ def test_an_example_of_a_pattern_the_doc_gives_is_not_unknown() -> None:
     claims.add(Claim("docs/a.md", "env", 3, "OTHER_THING", doc[2]))
     findings = analyze(config, facts, claims, {"docs/a.md": doc})
     assert [f.names for f in findings if f.kind == "unknown"] == [["OTHER_THING"]]
+
+
+def test_options_per_command_are_found_by_their_bare_names() -> None:
+    # DocNevis on itself: an AI reading of docs/commands.md missed `--refresh` in the `run`
+    # table and `--no-sections` in the `fix` table; the exact search looked only for the full
+    # names (`run --refresh`), which no doc writes, so both looked undocumented.
+    from docnevis.read.claims import exact_mentions
+
+    def opt(name: str, command: str) -> Fact:
+        fact = Fact("opt", name, {"name": name, "command": command})
+        fact.qualify("command")
+        return fact
+
+    facts = FactSet()
+    for fact in (opt("--refresh", "run"), opt("--sections", "fix"), opt("--docs", "check")):
+        facts.add(fact)
+    doc = [
+        "## run",
+        "| `--refresh <target>` | Ask again |",
+        "## fix",
+        "| `--no-sections` | Do not write new sections |",
+        "## check",
+        "| `--docs <folder>` | The docs |",
+    ]
+    config = Config(
+        llm=default_llm(),
+        fact_types={"opt": FactType(describe="options", fields=["name"], look_in=["*"])},
+        mappings=[Mapping(docs="docs/a.md", facts=["opt"])],
+    )
+    claims = ClaimSet()
+    for claim in exact_mentions("docs/a.md", "opt", "\n".join(doc), facts.of_type("opt")):
+        claims.add(claim)
+    assert analyze(config, facts, claims, {"docs/a.md": doc}) == []
+    # Removed items are searched by their full names only: `check --docs` is not gone.
+    assert (
+        exact_mentions("docs/a.md", "opt", "\n".join(doc), [opt("--docs", "x")], loose=False) == []
+    )
+
+
+def test_the_parent_of_items_is_not_an_item() -> None:
+    # DocNevis on itself: the commands table's `recipes` row (the parent of `recipes learn`,
+    # `check` and `list`) was taken for `recipes check`, so the table looked like a list of all
+    # commands leaving out two; then it was noted as a name the reading missed.
+    def cmd(name: str, parent: str = "") -> Fact:
+        fact = Fact("cmd", name, {"name": name, "parent": parent})
+        fact.qualify("parent")
+        return fact
+
+    facts = FactSet()
+    for fact in (
+        cmd("init"),
+        cmd("run"),
+        cmd("fix"),
+        *(cmd(s, "recipes") for s in ("learn", "check", "list")),
+    ):
+        facts.add(fact)
+    doc = ["| `init` | a |", "| `run` | b |", "| `fix` | c |", "| `recipes` | d |"]
+    config = Config(
+        llm=default_llm(),
+        fact_types={"cmd": FactType(describe="commands", fields=["name"], look_in=["*"])},
+        mappings=[Mapping(docs="docs/a.md", facts=["cmd"])],
+    )
+    claims = ClaimSet()
+    for n, name in enumerate(("init", "run", "fix", "recipes"), 1):
+        claims.add(Claim("docs/a.md", "cmd", n, name, doc[n - 1]))
+    unread: dict[tuple[str, str], list[str]] = {}
+    findings = analyze(config, facts, claims, {"docs/a.md": doc}, None, lambda _t, _n: True, unread)
+    assert [f.kind for f in findings if f.doc] == [] and unread == {}

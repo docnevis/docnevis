@@ -310,9 +310,13 @@ def _match_plain(name: str, facts: list[Fact]) -> Fact | None:
             hits = [f for f in facts if identity(f.name) == rest]
             if hits:
                 return hits[0]
-    for fact in facts:
-        if any(len(v) >= 3 and normalize_name(v) == key for v in fact.fields.values()):
-            return fact
+    # A field value names its item only when no other item has it: `recipes`, the parent of
+    # `recipes learn`, `recipes check` and `recipes list`, is none of them.
+    valued_hits = [
+        f for f in facts if any(len(v) >= 3 and normalize_name(v) == key for v in f.fields.values())
+    ]
+    if len(valued_hits) == 1:
+        return valued_hits[0]
     for fact in facts:
         if any(_literal_on(name, ev.quote) for ev in fact.evidence):
             return fact
@@ -686,6 +690,10 @@ def _block_findings(
             continue  # a pattern (`DOCNEVIS_PROVIDER_<NAME>_<SETTING>`), not one item
         if fact is None and any(p.fullmatch(claim.name.strip(" `")) for p in patterns):
             continue  # an example of a pattern the doc gives (`DOCNEVIS_PROVIDER_LOCAL_BASE_URL`)
+        if fact is None and any(
+            f.package and identity(f.package) == identity(claim.name) for f in known
+        ):
+            continue  # the parent of items (`recipes` of `recipes learn`), not an item
         gone = (fact_type, normalize_name(claim.name)) in change.removed
         if fact is None and in_code is not None and not gone and in_code(fact_type, claim.name):
             # The code has it, just not as an item of this kind; or the reading missed it
@@ -996,7 +1004,7 @@ def removed_mentions(
             if (doc, fact_type) in mapped:
                 continue  # read and compared in full by `analyze`
             seen: dict[tuple[int, str], Finding] = {}
-            for claim in exact_mentions(doc, fact_type, text, gone):
+            for claim in exact_mentions(doc, fact_type, text, gone, loose=False):
                 if claim.line in generated:
                     continue
                 block = next(
