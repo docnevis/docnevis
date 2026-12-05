@@ -118,6 +118,9 @@ def build(target: str, wheel: Path, out: Path, work: Path) -> Path:
         # DocNevis is already in the distribution: the program installs nothing and needs no
         # network on its first run. Updates come from a new download (the install script).
         "PYAPP_SKIP_INSTALL": "1",
+        # Run that Python itself: by default PyApp makes a virtual environment from it, which
+        # does not see what is installed in it ("No module named 'docnevis'").
+        "PYAPP_FULL_ISOLATION": "1",
     }
     subprocess.run(["cargo", "build", "--release", "--locked"], cwd=pyapp, env=env, check=True)
     exe = pyapp / "target" / "release" / ("pyapp.exe" if windows else "pyapp")
