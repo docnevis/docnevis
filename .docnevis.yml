@@ -29,6 +29,8 @@ fact_types:
   cli_command:
     describe: Each DocNevis command defined with @app.command() or a sub-app decorator such as @recipes_app.command("learn")
       in the typer CLI, plus command groups like `recipes`; leave out hidden or internal commands.
+      The single program's `self` commands (`self remove`, `self cache`, `self restore`) are not
+      DocNevis commands, since its wrapper (PyApp) adds them and no code here defines them.
     fields:
     - name
     - parent
@@ -50,7 +52,8 @@ fact_types:
       or `FailOpt`), named by its long flag as users type it. When `typer.Option` gives no flag, the
       flag is the parameter name with dashes (`fail_on` is `--fail-on`, `write` is `--write`); else
       the first flag it gives (`check_only` is `--check`). Leave out hidden options and the
-      positional `repo` argument.
+      positional `repo` argument. Options of the single program's `self` commands (`--remove`) come
+      from its wrapper (PyApp), not from cli.py.
     fields:
     - name
     - command
@@ -101,6 +104,21 @@ fact_types:
     - src/docnevis/**/*.py
     field_help:
       description: what DocNevis does with the variable
+  # Getting started tells users how to pick a release, a folder or a mirror when installing.
+  install_variable:
+    describe: Each environment variable the install scripts (scripts/install.sh, scripts/install.ps1)
+      read to choose what to install and where, such as DOCNEVIS_VERSION; not variables of the
+      system (HOME, PATH, LOCALAPPDATA).
+    fields:
+    - name
+    - default
+    - description
+    look_in:
+    - scripts/install.sh
+    - scripts/install.ps1
+    field_help:
+      default: the value used when the variable is not set
+      description: what the install script does with it
   # The GitHub Action page lists every input, and a test requires them all to be
   # documented.
   action_input:
@@ -178,6 +196,7 @@ mappings:
   - cli_command
   - cli_option
   - env_var
+  - install_variable
 # The quick start shows commands, flags and ANTHROPIC_API_KEY.
 - docs: README.md
   facts:

@@ -1,0 +1,7 @@
+# Dependabot: a pull request when an Action this repository uses has a new release.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

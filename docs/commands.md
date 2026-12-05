@@ -208,7 +208,7 @@ from the same facts and docs. See [Docs for AI agents](ai-docs.md).
 docnevis read path/to/repo
 ```
 
-Reads the code into facts and saves them in `.docnevis/facts.json`. Every fact is checked
+Reads the code into facts and saves them in `.docnevis/cache/facts.json`. Every fact is checked
 against the line it cites. `check` and `run` read the code themselves; this is for looking at
 what DocNevis sees.
 
