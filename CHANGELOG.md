@@ -3,12 +3,17 @@
 What changed in each release of DocNevis. Versions follow the rules in
 [docs/development.md](docs/development.md#versions-and-releases).
 
-## 0.1.1
+## 0.1.2
 
-The first release. (0.1.0, published earlier the same day, was withdrawn before it was
-announced: DocNevis checking its own docs found the bugs below, fixed here.)
+The first release. (0.1.0 and 0.1.1, published earlier the same day, were withdrawn before
+they were announced: DocNevis checking its own docs, and its first Dependabot pull request,
+found the bugs below, fixed here.)
 
-Fixed against 0.1.0:
+Fixed against 0.1.0 and 0.1.1:
+
+- A pull request from Dependabot or a fork, which GitHub gives no repository secrets, no
+  longer fails the DocNevis check for lack of an API key: the check says so and passes, and
+  the run after the merge checks the docs. No credentials at all is exit code `4`.
 
 - Two "not in the code" answers about one sentence no longer contradict each other: when the
   AI keeps one name and would delete another from the same lines, the deletion is dropped and
@@ -19,8 +24,10 @@ Fixed against 0.1.0:
   checked for the program's variables) is not reported as missing from the code.
 - DocNevis's own files (`.docnevis/layout.json`, `.docnevis/cache/...`) named in docs count as
   existing, whether or not the repository has them yet.
+- A negated flag written after its command (`init --no-local`) is that command's flag
+  (`--local`), not an unknown option an AI fix would replace.
 
-What 0.1.1 does:
+What 0.1.2 does:
 
 - **Checks:** `docnevis check` finds docs a change made outdated (lists and tables that leave
   out items, names the code no longer has, changed values, items no doc mentions, missing
