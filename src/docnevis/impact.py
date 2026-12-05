@@ -323,9 +323,10 @@ def _match_plain(name: str, facts: list[Fact]) -> Fact | None:
     # The negated form of a flag (`--no-release-draft` for `releaseDraft`, `--no-color` for
     # `--color`): argument parsers such as meow, yargs, commander and argparse's
     # BooleanOptionalAction accept it for every boolean flag.
-    negated = re.match(r"^--no-(.+)$", name.strip(" `"))
+    # Also after the command it belongs to (`init --no-local` is `init --local`).
+    negated = re.match(r"^((?:\S+ )*)--no-(.+)$", name.strip(" `"))
     if negated:
-        found = match_fact(f"--{negated.group(1)}", facts)
+        found = match_fact(f"{negated.group(1)}--{negated.group(2)}", facts)
         if found is not None:
             return found
     # A URL of a route (`$BASE/books`, `http://localhost:3000/books`, `/books`) in an example:
