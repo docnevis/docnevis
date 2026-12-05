@@ -59,9 +59,10 @@ jobs:
           echo "$version"
           [ "$version" = "docnevis $(uv version --short)" ]
           env PATH=/usr/bin:/bin "$prog" --help > /dev/null
-          # A real run with no AI: rebuild DocNevis's own generated sections from its stored
-          # readings and recipes, and check they are up to date.
-          env PATH="/usr/bin:/bin:$(dirname "$(command -v git)")" "$prog" update . --check
+          # A real run that never needs AI or a key: the cost estimate of a run on DocNevis
+          # itself, a dry run of the real reading (recipes, stored readings, parsing).
+          env PATH="/usr/bin:/bin:$(dirname "$(command -v git)")" "$prog" estimate . > estimate.txt
+          grep -q "^Total:" estimate.txt
       - name: Sizes (the program, and what its first run unpacked)
         if: always()
         run: |

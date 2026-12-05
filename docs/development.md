@@ -56,8 +56,8 @@ The tag starts `.github/workflows/release.yml`. It checks that the tag matches t
 and that the changelog has its section, runs the lint, type check and tests, builds the
 packages and checks that they hold only files of the repository, builds the single programs
 (`.github/workflows/binaries.yml`, which runs `scripts/build_binary.py` on Linux x86_64 and Arm,
-macOS Intel and Arm, and Windows, and tries each one: version, help, and `update --check` on this
-repository), publishes the packages to PyPI, and creates a GitHub release with the changelog
+macOS Intel and Arm, and Windows, and tries each one: version, help, and a cost estimate of
+this repository, which needs no AI), publishes the packages to PyPI, and creates a GitHub release with the changelog
 section, the programs, their `SHA256SUMS` and the install scripts (`scripts/install.sh`,
 `scripts/install.ps1`). A single program holds a Python build (python-build-standalone) with
 DocNevis and exactly the dependency versions in `uv.lock`, wrapped by
