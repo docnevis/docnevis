@@ -20,7 +20,7 @@ from docnevis.llm.router import Router
 from docnevis.managed import DocUpdate, RegionChange, update_doc
 from docnevis.read.code import TextSource
 from docnevis.read.evidence import exact_name, has_whole_name, names_item
-from docnevis.read.facts import Evidence, FactSet, swap_name
+from docnevis.read.facts import Evidence, FactSet, normalize_name, swap_name
 from docnevis.report import describe
 from docnevis.write.decisions import DECISIONS_FILE, Decision, Decisions
 from docnevis.write.prose import ProseResult, fix_prose, partial_edits, record_partial_edits
@@ -78,6 +78,7 @@ def plan_changes(
     moved = [f for f in findings if f.kind == "missing_path" and f.fixable and f.doc in original]
     decisions = Decisions.load(docs_root)
     before = decisions.to_json()
+    earlier = list(decisions.items)  # the decisions merged before this run
     for doc in sorted({f.doc for f in moved if f.doc}):
         fixed = fix_paths(original[doc], [f for f in moved if f.doc == doc])
         if fixed != original[doc]:
@@ -152,7 +153,22 @@ def plan_changes(
             decisions.add_for_name(
                 "missing_section", section.fact.type, section.fact.name, section.reason, section.by
             )
-    changes.dropped_decisions = decisions.prune(texts, available, facts)
+    dropped = decisions.prune(texts, available, facts)
+    # Only decisions merged before count as "old decisions removed". One this run made and its
+    # own edits then voided (the text it was about changed) is no decision at all: its finding
+    # goes back to a person instead of being listed as reviewed.
+    changes.dropped_decisions = [d for d in dropped if d in earlier]
+    for d in dropped:
+        if d not in earlier:
+            for edit in changes.prose.edits:
+                f = edit.finding
+                if (
+                    edit.status == "no_change"
+                    and (f.doc, f.kind, f.fact_type) == (d.doc, d.kind, d.fact_type)
+                    and tuple(sorted(normalize_name(n) for n in f.names)) == d.names
+                ):
+                    edit.status = "rejected"
+                    edit.note = "its text was changed by another fix in this run"
     changes.decisions = decisions
     changes.files = {d: t for d, t in texts.items() if t != unchanged.get(d, original.get(d))}
     if decisions.to_json() != before:

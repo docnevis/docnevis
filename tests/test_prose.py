@@ -601,3 +601,25 @@ def test_a_fix_sees_the_note_below_a_table_that_covers_an_item_apart() -> None:
     assert "15 | Note: pipx falls back to `USE_EMOJI`" in prompt
     assert "Text about" not in prompt  # the next section is not shown
     assert '"named_elsewhere_in_section"' in prompt and "line 15: Note: pipx" in prompt
+
+
+def test_a_deletion_that_another_answer_on_the_same_lines_contradicts_is_dropped() -> None:
+    # DocNevis on its own docs: the answer about `self cache` kept the uninstall sentence (the
+    # single program's wrapper provides those commands) while the answer about `self remove`
+    # on the same line deleted it.
+    from docnevis.write.prose import ProseEdit, ProseResult, _drop_contradicted
+
+    doc = "# Install\n\nTo uninstall, run `docnevis self remove` and `docnevis self cache`.\n"
+    keep = Finding("unknown", "cmd", ["self cache"], "d.md", 3, 3, "prose")
+    delete = Finding("unknown", "cmd", ["self remove"], "d.md", 3, 3, "prose")
+    other = Finding("unknown", "cmd", ["gone"], "d.md", 1, 1, "heading")
+    result = ProseResult(
+        edits=[
+            ProseEdit("d.md", keep, "no_change", reason="the wrapper's commands"),
+            ProseEdit("d.md", delete, "applied", old="`docnevis self remove` and ", new=""),
+            ProseEdit("d.md", other, "applied", old="# Install", new="# Installing"),
+        ]
+    )
+    _drop_contradicted(result, {"d.md": doc})
+    assert [e.status for e in result.edits] == ["no_change", "rejected", "applied"]
+    assert "keeps them" in result.edits[1].note
