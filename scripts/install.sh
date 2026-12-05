@@ -73,6 +73,7 @@ mkdir -p "$dir"
 if [ -x "$dir/docnevis" ]; then
     # The earlier version unpacked itself on its first run; free that space.
     "$dir/docnevis" self remove > /dev/null 2>&1 || true
+    "$dir/docnevis" self cache dist --remove > /dev/null 2>&1 || true
 fi
 chmod +x "$tmp/docnevis"
 mv "$tmp/docnevis" "$dir/docnevis"

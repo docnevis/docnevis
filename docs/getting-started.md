@@ -21,9 +21,9 @@ powershell -ExecutionPolicy ByPass -c "irm https://github.com/docnevis/docnevis/
 The script picks the program for your system, checks it against the release's published
 checksums, and puts it in `~/.local/bin` (Windows: `%LOCALAPPDATA%\Programs\docnevis`, added to
 your PATH). `DOCNEVIS_VERSION=0.1.0` installs a given release and `DOCNEVIS_INSTALL_DIR` another
-folder. Run the line again to update. The first run unpacks the program (a few seconds, about
-150 MB in your user cache folder); `docnevis self remove` deletes that again before you delete the
-program. You can also download the program from the
+folder. Run the line again to update. The program is 36 to 53 MB; its first run unpacks it
+(a few seconds, 120 to 180 MB in your user data folder). To uninstall, run
+`docnevis self remove` and `docnevis self cache dist --remove`, then delete the program. You can also download the program from the
 [releases page](https://github.com/docnevis/docnevis/releases) yourself.
 
 **With Python tools.** DocNevis needs Python 3.12 to 3.15. Install it as a command with

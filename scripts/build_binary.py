@@ -121,6 +121,9 @@ def build(target: str, wheel: Path, out: Path, work: Path) -> Path:
         # Run that Python itself: by default PyApp makes a virtual environment from it, which
         # does not see what is installed in it ("No module named 'docnevis'").
         "PYAPP_FULL_ISOLATION": "1",
+        # `docnevis self cache dist --remove` deletes the packed copy PyApp keeps next to the
+        # unpacked one (`self remove` deletes only the unpacked one).
+        "PYAPP_EXPOSE_CACHE": "1",
     }
     subprocess.run(["cargo", "build", "--release", "--locked"], cwd=pyapp, env=env, check=True)
     exe = pyapp / "target" / "release" / ("pyapp.exe" if windows else "pyapp")

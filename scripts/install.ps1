@@ -41,6 +41,7 @@ try {
     if (Test-Path $target) {
         # The earlier version unpacked itself on its first run; free that space.
         try { & $target self remove *> $null } catch { }
+        try { & $target self cache dist --remove *> $null } catch { }
     }
     Move-Item -Force $exe $target
 } finally {
