@@ -39,12 +39,12 @@ table on purpose and records why, instead of documenting it twice.
 ## Quick start
 
 ```bash
-git clone https://github.com/docnevis/docnevis && cd docnevis && uv sync   # not released yet
-export ANTHROPIC_API_KEY=sk-ant-...          # or run Ollama for local models
+uv tool install docnevis                 # or: pipx install docnevis
+export ANTHROPIC_API_KEY=sk-ant-...      # or run Ollama for local models
 
-uv run docnevis init path/to/repo            # propose what to keep in sync; asks before writing
-uv run docnevis check path/to/repo           # report outdated docs
-uv run docnevis run path/to/repo --mode write    # fix them; review with git diff
+docnevis init path/to/repo               # propose what to keep in sync; asks before writing
+docnevis check path/to/repo              # report outdated docs
+docnevis run path/to/repo --mode write   # fix them; review with git diff
 ```
 
 Then commit `.docnevis.yml`, `.docnevis/` and the workflow `init` added, and run
@@ -70,9 +70,10 @@ gets a docs pull request. The full walkthrough is in [Getting started](docs/gett
 
 ## Status
 
-Early development, not released yet: the PyPI package and a tagged Action come with the first
-release. Everything above works and is tested on eight sample projects in C, JavaScript,
-TypeScript, Python, Go and Rust. Next: an MCP server, a GitHub App, GitLab and Bitbucket.
+Early (version 0.x): everything above works and is tested on eight sample projects in C,
+JavaScript, TypeScript, Python, Go and Rust, but settings may still change between minor
+versions; [CHANGELOG.md](CHANGELOG.md) says what changed. Next: an MCP server, a GitHub App,
+GitLab and Bitbucket.
 
 ## Contributing
 

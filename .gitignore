@@ -11,8 +11,10 @@ dist/
 .ruff_cache/
 .pytest_cache/
 
-# DocNevis cache of model answers (facts and state files are meant to be committed)
+# DocNevis's cache of model answers, and the facts `docnevis read` saves to look at (the other
+# files in .docnevis/ are meant to be committed)
 .docnevis/cache/
+.docnevis/facts.json
 
 # Personal planning notes (kept locally, not published)
 PLAN.md

@@ -1,9 +1,9 @@
 # Commands
 
 Every command takes the code repository's path as its argument (default: the current folder)
-and reads `.docnevis.yml` from it. Until the first release, run them as `uv run docnevis ...`
-from a checkout of DocNevis. `docnevis <command> --help` shows the same options;
-`docnevis --version` prints the version.
+and reads `.docnevis.yml` from it. From a checkout of DocNevis, run them as
+`uv run docnevis ...`. `docnevis <command> --help` shows the same options; `docnevis --version`
+prints the version.
 
 | Command | What it does |
 |---|---|

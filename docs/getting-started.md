@@ -5,15 +5,17 @@ on your machine, and a GitHub workflow that keeps them in sync from then on.
 
 ## 1. Install
 
-DocNevis is not released yet, so run it from source. You need [uv](https://docs.astral.sh/uv/)
-0.13.4 or newer; it brings Python (3.12 to 3.15, on Linux, macOS or Windows).
+DocNevis needs Python 3.12 to 3.15, on Linux, macOS or Windows. Install it as a command with
+[uv](https://docs.astral.sh/uv/) (0.13.4 or newer, which brings Python too) or
+[pipx](https://pipx.pypa.io):
 
 ```bash
-git clone https://github.com/docnevis/docnevis
-cd docnevis
-uv sync
-uv run docnevis --help
+uv tool install docnevis      # or: pipx install docnevis
+docnevis --help
 ```
+
+To run it from a checkout instead (to try unreleased changes, or to work on DocNevis), see
+[CONTRIBUTING.md](../CONTRIBUTING.md#set-up) and put `uv run` before each command.
 
 ## 2. Choose an AI
 
@@ -39,7 +41,7 @@ With both, DocNevis reads locally and writes with Claude. For GitHub Actions, us
 ## 3. Set it up
 
 ```bash
-uv run docnevis init path/to/repo
+docnevis init path/to/repo
 ```
 
 `init` looks at the code and the docs and proposes:
@@ -58,20 +60,20 @@ comment), marks the tables and lists, and adds `.github/workflows/docs.yml`.
 Docs in another repository? Pass its checkout and its address:
 
 ```bash
-uv run docnevis init path/to/code --docs path/to/docs --docs-repo github.com/my-org/my-docs
+docnevis init path/to/code --docs path/to/docs --docs-repo github.com/my-org/my-docs
 ```
 
 ## 4. Check before you spend
 
 ```bash
-uv run docnevis estimate path/to/repo    # AI calls, cost and time of a full run
-uv run docnevis doctor path/to/repo --ping    # every AI reachable, and the GitHub setup
+docnevis estimate path/to/repo    # AI calls, cost and time of a full run
+docnevis doctor path/to/repo --ping    # every AI reachable, and the GitHub setup
 ```
 
 ## 5. Check the docs
 
 ```bash
-uv run docnevis check path/to/repo
+docnevis check path/to/repo
 ```
 
 The report lists what is out of date, grouped by who fixes it: rebuilt from the code, fixed
@@ -80,7 +82,7 @@ by AI for you to review, or needs a person.
 ## 6. Fix them
 
 ```bash
-uv run docnevis run path/to/repo --mode write
+docnevis run path/to/repo --mode write
 git -C path/to/repo diff
 ```
 
@@ -88,7 +90,7 @@ This rebuilds the marked tables and lists from the code, fixes outdated sentence
 AI edits (each checked against the code), and records what it decided to leave as it is.
 Review the diff like any change.
 
-Kinds that no doc covers yet get pages with `uv run docnevis generate path/to/repo --write`.
+Kinds that no doc covers yet get pages with `docnevis generate path/to/repo --write`.
 
 ## 7. Turn on the GitHub workflow
 
@@ -102,7 +104,7 @@ gh secret set ANTHROPIC_API_KEY
 ```
 
 In the repository's settings (Actions, General), turn on "Allow GitHub Actions to create and
-approve pull requests". `uv run docnevis doctor path/to/repo` checks all of this.
+approve pull requests". `docnevis doctor path/to/repo` checks all of this.
 
 From then on:
 

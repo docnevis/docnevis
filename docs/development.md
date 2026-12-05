@@ -22,6 +22,35 @@ Every error message says what to do next. An error DocNevis did not expect is a 
 shown as one line with where to report it, and `DOCNEVIS_DEBUG=1` shows the full traceback.
 Ctrl+C stops a run; the AI answers received so far are kept, so running again reuses them.
 
+## Versions and releases
+
+DocNevis uses [semantic versioning](https://semver.org). The version is set in one place,
+`version` in `pyproject.toml`.
+
+- **While the version is 0.x:** the minor number (0.1.0 to 0.2.0) goes up for new features
+  and for any change that asks something of users: a setting renamed or removed, an Action
+  input changed, a stored file that an older DocNevis can no longer read. The patch number
+  (0.1.0 to 0.1.1) goes up for fixes only.
+- **From 1.0:** the major number goes up for changes that ask something of users, the minor
+  for new features, the patch for fixes.
+- **Stored files** (`.docnevis.yml` and the files in `.docnevis/`) have their own format
+  numbers, which change only when a file's layout changes. A newer DocNevis upgrades older
+  files; an older one stops with a message instead of misreading a newer file.
+
+To release:
+
+1. Add a `## X.Y.Z` section at the top of [CHANGELOG.md](../CHANGELOG.md) with what changed.
+2. Set `version = "X.Y.Z"` in `pyproject.toml` and run `uv lock`.
+3. Commit, then tag that commit `vX.Y.Z` and push the tag.
+
+The tag starts `.github/workflows/release.yml`. It checks that the tag matches the version
+and that the changelog has its section, runs the lint, type check and tests, builds the
+packages and checks that they hold only files of the repository, publishes them to PyPI, and
+creates a GitHub release with the changelog section. Publishing uses PyPI's
+[Trusted Publishing](https://docs.pypi.org/trusted-publishers/): PyPI accepts uploads only
+from this workflow in the `pypi` environment, so no PyPI token exists to leak. Packages are
+built and published only by the workflow, never from a laptop.
+
 ## Roadmap
 
 | Stage | What it adds | Status |
