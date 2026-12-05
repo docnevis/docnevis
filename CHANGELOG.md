@@ -26,6 +26,8 @@ The first release.
   `docnevis doctor` before the first run.
 - **GitHub Action:** checks every pull request (summary, comment, annotations on the doc
   lines) and opens a docs pull request after each merge; docs may live in another repository.
+- **Install:** one line installs a single program for Linux, macOS or Windows that needs
+  nothing else (no Python); or `uv tool install docnevis`, `pipx install docnevis`.
 - **Formats and models:** Markdown, reStructuredText and AsciiDoc; Claude through the API (with
   the Batch API for big runs) or local models through Ollama and OpenAI-compatible servers,
   with a `local-only` privacy mode; provider plugins.

@@ -38,8 +38,16 @@ table on purpose and records why, instead of documenting it twice.
 
 ## Quick start
 
+Install it with one line; it needs nothing else (no Python):
+
 ```bash
-uv tool install docnevis                 # or: pipx install docnevis
+curl -LsSf https://github.com/docnevis/docnevis/releases/latest/download/install.sh | sh
+```
+
+On Windows (PowerShell): `irm https://github.com/docnevis/docnevis/releases/latest/download/install.ps1 | iex`. With Python tools:
+`uv tool install docnevis` or `pipx install docnevis`.
+
+```bash
 export ANTHROPIC_API_KEY=sk-ant-...      # or run Ollama for local models
 
 docnevis init path/to/repo               # propose what to keep in sync; asks before writing

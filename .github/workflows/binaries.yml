@@ -1,0 +1,69 @@
+name: Binaries
+
+# DocNevis as one program per system, needing nothing installed (scripts/build_binary.py).
+# The release workflow runs this for every release; run it by hand to try a change to the build.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  binary:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            runner: ubuntu-latest
+          - target: aarch64-unknown-linux-gnu
+            runner: ubuntu-24.04-arm
+          - target: x86_64-apple-darwin
+            runner: macos-15-intel
+          - target: aarch64-apple-darwin
+            runner: macos-latest
+          - target: x86_64-pc-windows-msvc
+            runner: windows-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.13.6"
+          enable-cache: false
+      - name: Build the wheel
+        run: uv build --no-sources --wheel --out-dir dist
+      - name: Build the program
+        env:
+          TARGET: ${{ matrix.target }}
+        run: uv run --no-project --python 3.14.10 python scripts/build_binary.py --wheel dist/docnevis-*.whl --target "$TARGET" --out binaries
+      - name: Try it
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          exe="binaries/docnevis-$TARGET"
+          if [ -f "$exe.exe" ]; then exe="$exe.exe"; fi
+          # Outside the checkout and with no Python on PATH: the program needs nothing else.
+          cp "$exe" "$RUNNER_TEMP/"
+          prog="$RUNNER_TEMP/$(basename "$exe")"
+          version="$(env PATH=/usr/bin:/bin "$prog" --version)"
+          echo "$version"
+          [ "$version" = "docnevis $(uv version --short)" ]
+          env PATH=/usr/bin:/bin "$prog" --help > /dev/null
+          # A real run with no AI: rebuild DocNevis's own generated sections from its stored
+          # readings and recipes, and check they are up to date.
+          env PATH="/usr/bin:/bin:$(dirname "$(command -v git)")" "$prog" update . --check
+      - uses: actions/upload-artifact@v7
+        with:
+          name: binary-${{ matrix.target }}
+          path: binaries/
+          if-no-files-found: error

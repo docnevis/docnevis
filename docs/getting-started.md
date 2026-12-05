@@ -5,7 +5,28 @@ on your machine, and a GitHub workflow that keeps them in sync from then on.
 
 ## 1. Install
 
-DocNevis needs Python 3.12 to 3.15, on Linux, macOS or Windows. Install it as a command with
+**One program, nothing else to install.** Each release has DocNevis as a single program for
+Linux and macOS (x86_64 and Arm) and Windows, with Python and everything it uses inside:
+
+```bash
+# Linux and macOS
+curl -LsSf https://github.com/docnevis/docnevis/releases/latest/download/install.sh | sh
+```
+
+```powershell
+# Windows (PowerShell)
+powershell -ExecutionPolicy ByPass -c "irm https://github.com/docnevis/docnevis/releases/latest/download/install.ps1 | iex"
+```
+
+The script picks the program for your system, checks it against the release's published
+checksums, and puts it in `~/.local/bin` (Windows: `%LOCALAPPDATA%\Programs\docnevis`, added to
+your PATH). `DOCNEVIS_VERSION=0.1.0` installs a given release and `DOCNEVIS_INSTALL_DIR` another
+folder. Run the line again to update. The first run unpacks the program (a few seconds, about
+150 MB in your user cache folder); `docnevis self remove` deletes that again before you delete the
+program. You can also download the program from the
+[releases page](https://github.com/docnevis/docnevis/releases) yourself.
+
+**With Python tools.** DocNevis needs Python 3.12 to 3.15. Install it as a command with
 [uv](https://docs.astral.sh/uv/) (0.13.4 or newer, which brings Python too) or
 [pipx](https://pipx.pypa.io):
 
@@ -13,6 +34,8 @@ DocNevis needs Python 3.12 to 3.15, on Linux, macOS or Windows. Install it as a 
 uv tool install docnevis      # or: pipx install docnevis
 docnevis --help
 ```
+
+Either way, DocNevis uses `git` (and `gh` for docs pull requests made from your machine).
 
 To run it from a checkout instead (to try unreleased changes, or to work on DocNevis), see
 [CONTRIBUTING.md](../CONTRIBUTING.md#set-up) and put `uv run` before each command.

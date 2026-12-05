@@ -7,6 +7,25 @@ full traceback, and please report it.
 Start with `docnevis doctor path/to/repo --ping`: it checks the config, every AI provider and
 the GitHub setup in one go.
 
+## Install
+
+**`docnevis: command not found` after the install script.** The script says where it put the
+program (`~/.local/bin` by default) and whether that folder is on your PATH; add it (for
+example `export PATH="$HOME/.local/bin:$PATH"` in `~/.profile`) or open a new terminal. On
+Windows the script adds its folder to your PATH; open a new terminal.
+
+**macOS: "cannot be opened because the developer cannot be verified".** The program is not
+signed with a paid Apple certificate, and macOS checks programs downloaded with a browser. Use
+the install script (which downloads with `curl`, so macOS does not ask), or allow it once:
+`xattr -d com.apple.quarantine docnevis`, or in System Settings, Privacy & Security, "Open
+Anyway".
+
+**Windows: "Windows protected your PC".** The same for Windows: click "More info", then "Run
+anyway", or use the install script.
+
+**"the ready-made program needs glibc"** (Alpine and other musl systems), or no program for
+your processor: install with `uv tool install docnevis` or `pipx install docnevis`.
+
 ## Setup
 
 **"no AI available"** (from `init`). Set `ANTHROPIC_API_KEY` (or run `ant auth login`) for

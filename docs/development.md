@@ -3,7 +3,7 @@
 
 ```bash
 uv run pytest --cov     # tests, with line and branch coverage
-uv run ruff check src tests bench && uv run ruff format --check src tests bench
+uv run ruff check src tests bench scripts && uv run ruff format --check src tests bench scripts
 uv run mypy
 ```
 
@@ -48,8 +48,15 @@ To release:
 
 The tag starts `.github/workflows/release.yml`. It checks that the tag matches the version
 and that the changelog has its section, runs the lint, type check and tests, builds the
-packages and checks that they hold only files of the repository, publishes them to PyPI, and
-creates a GitHub release with the changelog section. Publishing uses PyPI's
+packages and checks that they hold only files of the repository, builds the single programs
+(`.github/workflows/binaries.yml`, which runs `scripts/build_binary.py` on Linux x86_64 and Arm,
+macOS Intel and Arm, and Windows, and tries each one: version, help, and `update --check` on this
+repository), publishes the packages to PyPI, and creates a GitHub release with the changelog
+section, the programs, their `SHA256SUMS` and the install scripts (`scripts/install.sh`,
+`scripts/install.ps1`). A single program holds a Python build (python-build-standalone) with
+DocNevis and exactly the dependency versions in `uv.lock`, wrapped by
+[PyApp](https://ofek.dev/pyapp/); it installs nothing and needs no network on its first run.
+`gh workflow run binaries.yml` builds and tries the programs without releasing. Publishing uses PyPI's
 [Trusted Publishing](https://docs.pypi.org/trusted-publishers/): PyPI accepts uploads only
 from this workflow in the `pypi` environment, so no PyPI token exists to leak. Packages are
 built and published only by the workflow, never from a laptop.

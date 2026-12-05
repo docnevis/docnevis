@@ -21,8 +21,8 @@ jobs:
         run: uv sync --locked --python 3.14.10
       - name: Lint
         run: |
-          uv run ruff check src tests bench
-          uv run ruff format --check src tests bench
+          uv run ruff check src tests bench scripts
+          uv run ruff format --check src tests bench scripts
       - name: Type check
         run: uv run mypy
 

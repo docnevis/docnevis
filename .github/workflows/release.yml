@@ -46,8 +46,8 @@ jobs:
         run: uv sync --locked --python 3.14.10
       - name: Lint, type check and test
         run: |
-          uv run ruff check src tests bench
-          uv run ruff format --check src tests bench
+          uv run ruff check src tests bench scripts
+          uv run ruff format --check src tests bench scripts
           uv run mypy
           uv run pytest
 
@@ -91,8 +91,14 @@ jobs:
           name: notes
           path: notes/
 
-  pypi:
+  # One program per system that needs nothing installed (no Python, no uv).
+  binaries:
     needs: build
+    uses: ./.github/workflows/binaries.yml
+
+  pypi:
+    # A release is all or nothing: PyPI only once every program built and ran.
+    needs: [build, binaries]
     runs-on: ubuntu-latest
     # PyPI trusts this repository, this workflow and this environment (Trusted Publishing),
     # so no PyPI token is stored anywhere.
@@ -122,6 +128,21 @@ jobs:
         with:
           name: notes
           path: notes/
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          path: repo
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: binary-*
+          path: binaries/
+          merge-multiple: true
+      - name: Add the programs, their checksums and the install scripts
+        run: |
+          cp binaries/* repo/scripts/install.sh repo/scripts/install.ps1 dist/
+          cd dist
+          sha256sum docnevis-* > SHA256SUMS
+          cat SHA256SUMS
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}

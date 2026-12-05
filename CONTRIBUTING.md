@@ -29,7 +29,7 @@ uv run docnevis --help
 
 ```bash
 uv run pytest --cov     # tests, with line and branch coverage (CI needs 90% or more)
-uv run ruff check src tests bench && uv run ruff format --check src tests bench
+uv run ruff check src tests bench scripts && uv run ruff format --check src tests bench scripts
 uv run mypy
 ```
 
