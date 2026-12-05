@@ -392,3 +392,46 @@ def test_a_list_completed_with_items_left_out_on_purpose_is_listed() -> None:
     summary = summary_markdown(changes)
     assert "### Left out on purpose" in summary
     assert "- `docs/env.rst:22-70`: `USE_EMOJI`. The note covers USE_EMOJI." in summary
+
+
+def test_a_decision_the_runs_own_edit_voids_is_neither_reviewed_nor_old(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # DocNevis's PR #4 listed two "no change needed" answers as reviewed and, in the same
+    # description, as "old decisions removed": another fix of that run had changed their text.
+    from docnevis.impact import Finding
+    from docnevis.write import apply
+    from docnevis.write.prose import ProseEdit, ProseResult
+
+    doc = "# Install\n\nRun `tool a` and `tool b` and `tool c`.\n"
+    kept = Finding("incomplete", "cmd", ["d"], "docs/i.md", 3, 3, "prose", listed=["a", "b", "c"])
+    fixed = Finding("unknown", "flag", ["tool b"], "docs/i.md", 3, 3, "prose")
+
+    def fake_fix(router: Any, config: Any, findings: Any, texts: Any, *a: Any, **k: Any) -> Any:
+        new = texts["docs/i.md"].replace(" and `tool b`", "")
+        return ProseResult(
+            edits=[
+                ProseEdit("docs/i.md", kept, "no_change", reason="only examples"),
+                ProseEdit("docs/i.md", fixed, "applied", old=" and `tool b`", new=""),
+            ],
+            texts={"docs/i.md": new},
+        )
+
+    monkeypatch.setattr(apply, "fix_prose", fake_fix)
+    router = Router(default_llm(), tmp_path, use_cache=False, factory=factory_for(FakeProvider()))
+    changes = plan_changes(
+        router,
+        Config(llm=default_llm()),
+        [kept, fixed],
+        tmp_path,
+        {"docs/i.md": doc}.__getitem__,
+        ["docs/i.md"],
+        FactSet(),
+        {}.__getitem__,
+        tmp_path,
+        sections=False,
+        managed=False,
+    )
+    assert changes.dropped_decisions == []
+    assert [e.status for e in changes.prose.edits] == ["rejected", "applied"]
+    assert kept in changes.unresolved  # back to a person, not "reviewed"

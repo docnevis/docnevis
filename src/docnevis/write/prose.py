@@ -554,6 +554,7 @@ def fix_prose(
             raise answer
         result.edits.append(answer)
 
+    _drop_contradicted(result, texts)
     for doc in sorted({e.doc for e in result.applied()}):
         edits = sorted(
             (e for e in result.applied() if e.doc == doc), key=lambda e: texts[doc].index(e.old)
@@ -580,6 +581,29 @@ def fix_prose(
                 continue
         result.texts[doc] = new_text
     return result
+
+
+def _drop_contradicted(result: ProseResult, texts: dict[str, str]) -> None:
+    """Names the code lacks, in one passage, get one answer: when the AI keeps one of them ("no
+    change needed": another tool's command, say) and would delete another from the same lines,
+    the deletion is dropped and both stay for a person. Seen on DocNevis's own docs: the
+    single program's `self remove` was deleted while the answer about `self cache` on the same
+    line said both belong to the program's wrapper."""
+    kept = [e for e in result.edits if e.status == "no_change" and e.finding.kind == "unknown"]
+    for edit in result.applied():
+        if edit.finding.kind != "unknown" or edit.old not in texts[edit.doc]:
+            continue
+        start = texts[edit.doc][: texts[edit.doc].index(edit.old)].count("\n") + 1
+        end = start + edit.old.count("\n")
+        for other in kept:
+            f = other.finding
+            if other.doc == edit.doc and f.first <= end and start <= max(f.last, f.first):
+                edit.status = "rejected"
+                edit.note = (
+                    "another answer about these lines keeps them "
+                    f"({', '.join(f.names)}: no change needed)"
+                )
+                break
 
 
 def _overlaps(a: ProseEdit, b: ProseEdit, text: str) -> bool:
