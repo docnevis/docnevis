@@ -27,7 +27,7 @@ jobs:
         python: ["3.12", "3.14.10"]
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.3.2
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.13.6"
       - name: Install
