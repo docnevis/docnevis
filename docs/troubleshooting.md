@@ -105,6 +105,11 @@ requests" (Settings, Actions, General), and give the workflow `contents: write` 
 `pull-requests: write`. With a separate docs repository, `docs-token` must be a token that can
 push and open pull requests there; the workflow's own token cannot.
 
+**"DocNevis did not check this pull request: it has no access to the repository's secrets"**.
+A pull request from Dependabot or a fork: GitHub gives it no secrets, so there is no API key.
+The check passes and the run after the merge checks the docs. For Dependabot's pull requests,
+`gh secret set ANTHROPIC_API_KEY --app dependabot` gives Dependabot a copy of the key.
+
 **DocNevis's own pull request shows its check as waiting.** GitHub does not start workflows for
 pull requests opened with the workflow's token. It needs no DocNevis check; approve the run if
 your branch rules require one.

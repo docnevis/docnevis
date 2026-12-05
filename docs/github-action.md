@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # needed to compare a pull request with its base
-      - uses: docnevis/docnevis@v0.1.1
+      - uses: docnevis/docnevis@v0.1.2
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:
@@ -68,7 +68,7 @@ overwrites another workflow of the same name.
 
 Each release of DocNevis has one tag, `vX.Y.Z`: the same version as on PyPI and in
 [CHANGELOG.md](../CHANGELOG.md). A tag never moves, so a workflow runs exactly the DocNevis it
-names; `init` writes the release it is itself (`docnevis/docnevis@v0.1.1`).
+names; `init` writes the release it is itself (`docnevis/docnevis@v0.1.2`).
 
 New releases come to you as pull requests. With this in `.github/dependabot.yml` (`init` adds
 it to a repository without one), Dependabot opens a small pull request when a new release comes
@@ -155,6 +155,11 @@ run for an older commit leaves a pull request that a newer run already updated, 
 is only ever force-pushed over what that run saw there. The `concurrency` setting above also
 makes runs wait for each other, so no work is wasted.
 
+**Pull requests from Dependabot and forks.** GitHub gives them no repository secrets, so
+DocNevis has no API key there. Their check says so in a notice and passes; the run after the
+merge checks the docs. To have Dependabot's pull requests checked too, give Dependabot its own
+copy of the key: `gh secret set ANTHROPIC_API_KEY --app dependabot`.
+
 **Its own check.** GitHub does not start workflows for a pull request opened with the
 workflow's own token (so workflows cannot trigger each other in a loop), so DocNevis's pull
 requests show their check as waiting for approval. They need no DocNevis check; if your branch
@@ -164,7 +169,7 @@ personal token (`docs-token`).
 ## Docs in a separate repository
 
 ```yaml
-      - uses: docnevis/docnevis@v0.1.1
+      - uses: docnevis/docnevis@v0.1.2
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:

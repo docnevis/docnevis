@@ -94,6 +94,16 @@ runs:
         rc=0
         # shellcheck disable=SC2086
         uvx --from "$ACTION_PATH" docnevis "${args[@]}" $EXTRA_ARGS || rc=$?
+        # Exit code 4: no AI credentials at all. GitHub gives pull requests from Dependabot and
+        # from forks no repository secrets, so such a check says so and passes; the run after the
+        # merge checks the docs. On a push it is a real error (the secret is missing).
+        if [ "$rc" -eq 4 ] && [ "$EVENT" = "pull_request" ]; then
+          message="DocNevis did not check this pull request: it has no access to the repository's secrets (GitHub gives none to pull requests from Dependabot or from forks). The run after the merge checks the docs."
+          echo "::notice::$message"
+          printf '## DocNevis\n\n%s\n' "$message" >> "$GITHUB_STEP_SUMMARY"
+          echo "findings=0" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
         # Exit code 3: the run stopped at its cost or token limit. Its report says so, and is
         # shown and commented like any other; a later step fails the check.
         if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then exit "$rc"; fi
@@ -116,7 +126,7 @@ runs:
         key: docnevis-${{ runner.os }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
 
     - name: Comment on the pull request
-      if: github.event_name == 'pull_request' && inputs.comment == 'true'
+      if: github.event_name == 'pull_request' && inputs.comment == 'true' && steps.run.outputs.report != ''
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}

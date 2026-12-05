@@ -6,6 +6,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -721,3 +722,49 @@ def test_a_name_the_kinds_files_spell_is_not_reported_missing(
     findings = json.loads((repo / "f.json").read_text())["findings"]
     unknown = [f["names"][0] for f in findings if f["kind"] == "unknown"]
     assert unknown == ["Phantom"]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the Action runs bash on Linux")
+@pytest.mark.parametrize(("event", "code"), [("pull_request", 0), ("push", 4)])
+def test_the_action_passes_a_pull_request_without_secrets(
+    tmp_path: Path, event: str, code: int
+) -> None:
+    # Seen on DocNevis's own Dependabot PR: GitHub gives pull requests from Dependabot and forks
+    # no repository secrets, so DocNevis had no key and the check failed. Such a check now says
+    # so and passes; on a push a missing key is still an error.
+    import subprocess
+
+    action = yaml.safe_load((ROOT / "action.yml").read_text())
+    script = next(s for s in action["runs"]["steps"] if s.get("id") == "run")["run"]
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "uvx").write_text("#!/bin/sh\nexit 4\n")  # docnevis: no credentials at all
+    (bin_dir / "uvx").chmod(0o755)
+    summary, output = tmp_path / "summary.md", tmp_path / "output"
+    env = {
+        "PATH": f"{bin_dir}:/usr/bin:/bin",
+        "RUNNER_TEMP": str(tmp_path),
+        "GITHUB_STEP_SUMMARY": str(summary),
+        "GITHUB_OUTPUT": str(output),
+        "MODE": "report",
+        "AI_FIXES": "true",
+        "EVENT": event,
+        "BASE_SHA": "abc",
+        "ACTION_PATH": str(ROOT),
+    }
+    done = subprocess.run(
+        ["bash", "-e", "-o", "pipefail", "-c", script], env=env, capture_output=True, text=True
+    )
+    assert done.returncode == code, done.stderr
+    if code == 0:
+        assert "::notice::DocNevis did not check this pull request" in done.stdout
+        assert "no access to the repository's secrets" in summary.read_text()
+        assert "findings=0" in output.read_text()
+
+
+def test_no_credentials_at_all_exit_with_their_own_code() -> None:
+    from docnevis.llm.base import MissingCredentials, ProviderUnavailable
+
+    assert cli._fail(MissingCredentials("claude: no Anthropic credentials found")).exit_code == 4
+    assert cli._fail(ProviderUnavailable("claude: invalid credentials")).exit_code == 1
+    assert cli._fail("anything else").exit_code == 1
