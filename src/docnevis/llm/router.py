@@ -16,7 +16,6 @@ from pathlib import Path
 from typing import Any, TypeVar, cast
 
 from docnevis.config import (
-    STATE_DIR,
     LLMConfig,
     ProviderConfig,
     RouteConfig,
@@ -41,6 +40,7 @@ from docnevis.llm.cache import ResponseCache
 from docnevis.llm.local import OllamaProvider, OpenAICompatProvider
 from docnevis.llm.plugins import plugin
 from docnevis.llm.redact import redact, redact_request, redact_response
+from docnevis.localdir import LOCAL_DIR
 
 ProviderFactory = Callable[[str, ProviderConfig], LLMProvider]
 
@@ -286,10 +286,10 @@ class Router:
                 )
             cache = None
             if self.use_cache and self.config.cache:
-                cache = ResponseCache(self.root / STATE_DIR / "cache" / "llm")
+                cache = ResponseCache(self.root / LOCAL_DIR / "llm", self.root / LOCAL_DIR)
             batch = None
             if self.config.batch and can_batch(inner):
-                store = BatchStore(self.root / STATE_DIR / "cache" / "batches.json")
+                store = BatchStore(self.root / LOCAL_DIR / "batches.json", self.root / LOCAL_DIR)
                 batch = BatchQueue(
                     cast(BatchProvider, inner),
                     store,

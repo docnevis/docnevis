@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Protocol
 
 from docnevis.llm.base import LLMError, Request, Response
+from docnevis.localdir import mark_local
 
 # A batch's results are kept for 29 days; older records are dropped.
 RESULTS_KEPT = timedelta(days=28)
@@ -55,8 +56,9 @@ def can_batch(provider: object) -> bool:
 class BatchStore:
     """Batches submitted and not yet collected: request key -> (batch id, when)."""
 
-    def __init__(self, path: Path | None) -> None:
+    def __init__(self, path: Path | None, local_root: Path | None = None) -> None:
         self.path = path
+        self.local_root = local_root  # the folder git must ignore, marked on the first save
         self._lock = threading.Lock()
         self._items: dict[str, tuple[str, str]] = {}
         if path is not None and path.is_file():
@@ -90,6 +92,8 @@ class BatchStore:
     def _save(self) -> None:
         if self.path is None:
             return
+        if self.local_root is not None:
+            mark_local(self.local_root)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp = tempfile.mkstemp(dir=self.path.parent, suffix=".tmp")
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:

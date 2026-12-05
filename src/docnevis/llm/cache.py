@@ -9,11 +9,14 @@ from dataclasses import asdict
 from pathlib import Path
 
 from docnevis.llm.base import Response, Usage
+from docnevis.localdir import mark_local
 
 
 class ResponseCache:
-    def __init__(self, directory: Path) -> None:
+    def __init__(self, directory: Path, local_root: Path | None = None) -> None:
         self.directory = directory
+        # The folder git must ignore (it holds this cache): marked when the first answer is saved.
+        self.local_root = local_root
 
     def _path(self, key: str) -> Path:
         return self.directory / key[:2] / f"{key}.json"
@@ -36,6 +39,8 @@ class ResponseCache:
 
     def put(self, key: str, response: Response) -> None:
         path = self._path(key)
+        if self.local_root is not None:
+            mark_local(self.local_root)
         path.parent.mkdir(parents=True, exist_ok=True)
         record = {
             "text": response.text,

@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from pathlib import PurePosixPath
 
-from docnevis.config import STATE_DIR, Config
+from docnevis.config import Config
 from docnevis.llm.router import Router
+from docnevis.localdir import LOCAL_DIR
 from docnevis.read.code import ProgressFn, ReadReport, read_code
 from docnevis.read.facts import FactDiff, FactSet, diff_facts
 from docnevis.read.paths import normalize_paths
@@ -25,7 +25,8 @@ from docnevis.repo import (
 )
 
 # A path inside the repository: written with / on every system.
-FACTS_FILE = PurePosixPath(STATE_DIR) / "facts.json"
+# Facts `read` saves to look at: in the local folder git ignores, not for committing.
+FACTS_FILE = LOCAL_DIR / "facts.json"
 
 
 class ReadError(Exception):

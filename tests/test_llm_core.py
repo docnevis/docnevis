@@ -97,6 +97,25 @@ def test_response_cache_round_trip(tmp_path: Path) -> None:
     assert hit.usage.cost_usd == 0.0
 
 
+def test_the_answer_cache_is_ignored_by_git_in_any_repository(tmp_path: Path) -> None:
+    # The getting-started steps say `git add .docnevis/`: that must never commit the cache, in a
+    # repository whose .gitignore knows nothing about DocNevis.
+    import subprocess
+
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    router = _router(tmp_path, FakeProvider(data={"x": 1}))
+    router.complete("read", "hello", json_schema={"type": "object"})
+    assert (tmp_path / ".docnevis" / "cache" / ".gitignore").read_text().endswith("*\n")
+    (tmp_path / ".docnevis" / "recipes.yml").write_text("version: 1\n")
+    added = subprocess.run(
+        ["git", "-C", str(tmp_path), "add", "--dry-run", ".docnevis/"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert "recipes.yml" in added and "cache" not in added
+
+
 def test_pricing() -> None:
     assert pricing.estimate_cost("claude-opus-5-5", 1_000_000, 1_000_000) == pytest.approx(24.0)
     assert pricing.estimate_cost("qwen3.5:4b", 10**9, 10**9) == 0.0

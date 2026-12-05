@@ -98,6 +98,7 @@ from docnevis.llm.base import BudgetExceeded, LLMError, ProviderUnavailable
 from docnevis.llm.local import OllamaProvider
 from docnevis.llm.plugins import PluginError, plugin
 from docnevis.llm.router import CallLog, Router, build_provider
+from docnevis.localdir import LOCAL_DIR, mark_local
 from docnevis.managed import DocUpdate, RegionError, find_regions
 from docnevis.pipeline import (
     CheckResult,
@@ -968,6 +969,8 @@ def read(
                 readings=Readings.load(repo),
                 on_progress=tick,
             )
+        if output is None:
+            mark_local(repo / LOCAL_DIR)
         path = output or repo / FACTS_FILE
         result.current.save(path)
     except (ConfigError, ReadError, LLMError, GitError) as e:
@@ -1023,13 +1026,19 @@ ReportOpt = Annotated[Path | None, typer.Option(help="Also write the report as M
 JsonOpt = Annotated[
     Path | None, typer.Option("--json", help="Also write the findings as JSON to this file.")
 ]
-FailOpt = Annotated[str, typer.Option(help="Exit with code 1 when there are findings: never, any.")]
+FailOpt = Annotated[
+    str,
+    typer.Option(
+        help="Exit with code 1 when there are open findings (accepted ones do not count): "
+        "never, any."
+    ),
+]
 RefreshOpt = Annotated[
     list[str] | None,
     typer.Option(
         "--refresh",
-        help="Ask the AI again, past stored answers: an item name, a code file or glob, a "
-        "module or card, or AGENTS.md. Repeat for several.",
+        help="Ask the AI again, past stored answers: an item name, a code file or glob, a doc, "
+        "a module or card, or AGENTS.md. Repeat for several.",
     ),
 ]
 
@@ -1984,7 +1993,7 @@ def _types(config: Config, requested: list[str] | None) -> list[str]:
 
 
 TypesOpt = Annotated[
-    list[str] | None, typer.Option("--type", help="Only this fact type (repeatable).")
+    list[str] | None, typer.Option("--type", help="Only this kind of item (repeatable).")
 ]
 
 
@@ -1999,7 +2008,7 @@ def _scope_of(ft: FactType, code: Inventory) -> Callable[[str], str] | None:
 def recipes_learn(
     repo: RepoArg = Path("."),
     fact_type: TypesOpt = None,
-    attempts: Annotated[int, typer.Option(help="Tries per fact type.")] = MAX_ATTEMPTS,
+    attempts: Annotated[int, typer.Option(help="Tries per kind of item.")] = MAX_ATTEMPTS,
 ) -> None:
     """Have the AI write recipes, and keep those that reproduce its facts exactly."""
     started = time.monotonic()

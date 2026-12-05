@@ -183,7 +183,7 @@ def test_read_and_diff_commands(sample_repo: Path, monkeypatch: pytest.MonkeyPat
     result = runner.invoke(cli.app, ["read", str(sample_repo)])
     assert result.exit_code == 0, result.output
     assert "crd (2): Gadget, Widget" in result.output
-    saved = sample_repo / ".docnevis" / "facts.json"
+    saved = sample_repo / ".docnevis" / "cache" / "facts.json"  # local, git ignores it
     assert saved.exists()
 
     (sample_repo / "api/v1/gadget_types.go").write_text("type Sprocket struct {}\n")
