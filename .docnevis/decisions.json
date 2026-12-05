@@ -14,6 +14,30 @@
       "date": "2026-12-03"
     },
     {
+      "doc": "docs/getting-started.md",
+      "kind": "unknown",
+      "fact_type": "env_var",
+      "names": [
+        "docnevisinstalldir"
+      ],
+      "block": "001abc76cc21d1b5",
+      "reason": "The sentence describes options of the install script (install.sh / install.ps1), not environment variables that DocNevis itself reads. `DOCNEVIS_VERSION`, used the same way next to it, is also not in the program's env_var list. The program's code not reading `DOCNEVIS_INSTALL_DIR` does not show the installer ignores it, and the facts give nothing about the scripts. So removing it is not supported.",
+      "by": "claude-opus-5-5",
+      "date": "2026-12-05"
+    },
+    {
+      "doc": "docs/getting-started.md",
+      "kind": "unknown",
+      "fact_type": "env_var",
+      "names": [
+        "docnevisversion"
+      ],
+      "block": "001abc76cc21d1b5",
+      "reason": "`DOCNEVIS_VERSION` is described as a setting of the install script (install.sh/install.ps1), not of the DocNevis program. The program's env_var list (`DOCNEVIS_DEBUG`, `DOCNEVIS_PLUGINS`) does not cover installer settings; `DOCNEVIS_INSTALL_DIR` in the same sentence is not in that list either. The text is correct as it is.",
+      "by": "claude-opus-5-5",
+      "date": "2026-12-05"
+    },
+    {
       "doc": "docs/how-it-works.md",
       "kind": "unknown",
       "fact_type": "cli_option",

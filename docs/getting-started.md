@@ -24,7 +24,7 @@ your PATH). `DOCNEVIS_VERSION=0.1.0` installs a given release and `DOCNEVIS_INST
 folder. Run the line again to update.
 
 The program is 36 to 53 MB; its first run unpacks it (a few seconds, 120 to 180 MB in your user
-data folder). To uninstall, run `docnevis self remove` and `docnevis self cache dist --remove`,
+data folder). To uninstall, run `docnevis self cache dist --remove`,
 then delete the program. You can also download the program from the
 [releases page](https://github.com/docnevis/docnevis/releases) yourself: `docnevis.dev/install.sh`
 and `install.ps1` are short addresses of the scripts attached to the newest release.
