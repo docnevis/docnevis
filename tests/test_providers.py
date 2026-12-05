@@ -175,11 +175,11 @@ def test_anthropic_without_credentials(monkeypatch: pytest.MonkeyPatch, tmp_path
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    # Seen in the single program's first try on a runner with no key: the SDK raises a
+    # TypeError before sending anything, which DocNevis reported as a bug of its own.
     provider = AnthropicProvider("claude")
-    try:
-        provider.client  # noqa: B018
-    except ProviderUnavailable as e:
-        assert "ANTHROPIC_API_KEY" in str(e)
+    with pytest.raises(ProviderUnavailable, match="Set ANTHROPIC_API_KEY"):
+        provider.complete(Request.single("claude-haiku-5-5", "x"))
 
 
 # --- Ollama and OpenAI-compatible ---------------------------------------------------------

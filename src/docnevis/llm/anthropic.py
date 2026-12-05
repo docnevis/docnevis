@@ -137,6 +137,14 @@ class AnthropicProvider:
         except anthropic.AnthropicError as e:
             # Credentials are read when the first request is made (a profile file, a key).
             raise ProviderUnavailable(f"{self.name}: {e} {NO_CREDENTIALS}") from e
+        except TypeError as e:
+            # With no key, token or profile at all, the SDK raises a TypeError ("Could not
+            # resolve authentication method") before sending anything.
+            if "authentication method" not in str(e):
+                raise
+            raise ProviderUnavailable(
+                f"{self.name}: no Anthropic credentials found. {NO_CREDENTIALS}"
+            ) from e
 
     def _response(self, message: Any, request: Request, *, batch: bool = False) -> Response:
         if message.stop_reason == "refusal":
