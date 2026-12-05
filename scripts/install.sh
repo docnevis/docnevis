@@ -3,7 +3,7 @@
 #
 #   curl -LsSf https://docnevis.dev/install.sh | sh
 #
-# DOCNEVIS_VERSION=0.1.1 picks a release (default: the latest); DOCNEVIS_INSTALL_DIR the folder
+# DOCNEVIS_VERSION=0.1.2 picks a release (default: the latest); DOCNEVIS_INSTALL_DIR the folder
 # (default: ~/.local/bin). Running it again updates DocNevis.
 set -eu
 
