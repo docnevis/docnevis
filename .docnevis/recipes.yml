@@ -176,3 +176,21 @@ recipes:
     commit: 41cc97fa1e637dafb0d1c2885bf4197b491d9f89
     facts: 63
     date: '2026-12-03'
+- fact_type: install_variable
+  glob: scripts/install.ps1
+  pattern: \bif \(\$env:(?P<name>[A-Z][A-Z0-9_]*)\)
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: a7423ac169cb2bde2082eb07808cc586f99c2d63
+    facts: 3
+    date: '2026-12-05'
+- fact_type: install_variable
+  glob: scripts/install.sh
+  pattern: \$\{(?P<name>[A-Z][A-Z0-9_]*):-
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: a7423ac169cb2bde2082eb07808cc586f99c2d63
+    facts: 3
+    date: '2026-12-05'

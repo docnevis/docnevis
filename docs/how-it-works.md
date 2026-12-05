@@ -49,8 +49,8 @@ without AI: free, instant and the same every time.
   or write it as users type it (clap's `ShowStats` is the subcommand `show-stats`, with
   `"{name|kebab}"`), and other fields the same way (`field_formats`). A rule's names must read
   like the AI's: only case, dashes, underscores and spacing may differ.
-- **Paths in values** are written from the repository root (a re-export's `./task.js` becomes
-  `src/task.js`), so a column never mixes two styles.
+- **Paths in values** are written from the repository root (a re-export's `./task.js` is
+  written as the path of that file from the root), so a column never mixes two styles.
 - **Files that add nothing** (a module whose names an index file re-exports) are recorded, so
   they are not sent to AI either. A module re-exported whole (`export * from "./types.js"`)
   gives its names, each proved by its own `export` line.
