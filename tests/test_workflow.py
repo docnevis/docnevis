@@ -5,9 +5,16 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
+from docnevis import __version__
 from docnevis.actioncheck import check_workflow, find_workflows
 from docnevis.config import Config, ProviderConfig, default_llm, dump_config
-from docnevis.workflow import WORKFLOW_FILE, default_branch, github_slug, plan_workflow
+from docnevis.workflow import (
+    DEPENDABOT_FILE,
+    WORKFLOW_FILE,
+    default_branch,
+    github_slug,
+    plan_workflow,
+)
 
 
 def _write(repo: Path, config: Config, text: str, path: Path = WORKFLOW_FILE) -> None:
@@ -21,8 +28,11 @@ def test_the_workflow_passes_doctor(tmp_path: Path) -> None:
     plan = plan_workflow(tmp_path, config, "o/docs")
     assert plan.skipped == "" and plan.secrets == ["ANTHROPIC_API_KEY", "DOCS_TOKEN"]
     assert "branches: [main]" in plan.text and "docs-repository: o/docs" in plan.text
-    assert "uses: docnevis/docnevis@v1" in plan.text
+    # The exact release of the DocNevis that writes it; Dependabot proposes the next ones.
+    assert f"uses: docnevis/docnevis@v{__version__}" in plan.text
+    assert "package-ecosystem: github-actions" in plan.dependabot
     _write(tmp_path, config, plan.text)
+    _write(tmp_path, config, plan.dependabot, DEPENDABOT_FILE)
     (wf,), _ = find_workflows(tmp_path)
     checks = check_workflow(wf, tmp_path, tmp_path / ".docnevis.yml")
     assert [c.text for c in checks if c.level != "ok"] == []
@@ -85,3 +95,18 @@ def test_default_branch_is_not_the_setup_branch(tmp_path: Path) -> None:
     assert default_branch(clone) == "main"  # asked from the remote
     git(clone, "remote", "remove", "origin")
     assert default_branch(clone) == "main"  # no remote: the clone's main
+
+
+def test_a_dependabot_file_is_never_overwritten(tmp_path: Path) -> None:
+    config = Config(llm=default_llm(local=False))
+    (tmp_path / ".github").mkdir()
+    (tmp_path / DEPENDABOT_FILE).write_text(
+        "version: 2\nupdates:\n  - package-ecosystem: pip\n    directory: /\n"
+    )
+    plan = plan_workflow(tmp_path, config)
+    assert plan.dependabot == "" and "github-actions" in plan.dependabot_note
+    (tmp_path / DEPENDABOT_FILE).write_text(
+        "version: 2\nupdates:\n  - package-ecosystem: github-actions\n    directory: /\n"
+    )
+    plan = plan_workflow(tmp_path, config)
+    assert plan.dependabot == "" and plan.dependabot_note == ""

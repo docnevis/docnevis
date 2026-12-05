@@ -81,7 +81,8 @@ docnevis init path/to/repo
 
 It shows each group as a numbered list and asks which to leave out, then asks once more
 before it writes anything. It writes `.docnevis.yml` (with the reason for each choice as a
-comment), marks the tables and lists, and adds `.github/workflows/docs.yml`.
+comment), marks the tables and lists, and adds `.github/workflows/docs.yml` and, when the
+repository has none, `.github/dependabot.yml` (so new DocNevis releases come as pull requests).
 
 Docs in another repository? Pass its checkout and its address:
 
@@ -125,7 +126,7 @@ themselves), and give the workflow its key:
 
 ```bash
 cd path/to/repo
-git add .docnevis.yml .docnevis/ .github/workflows/docs.yml   # and the fixed docs
+git add .docnevis.yml .docnevis/ .github/   # and the fixed docs
 git commit -m "Add DocNevis"
 gh secret set ANTHROPIC_API_KEY
 ```

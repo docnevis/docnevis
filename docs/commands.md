@@ -44,8 +44,9 @@ every code file, and proposes the kinds of items worth keeping in sync, the docs
 about each, the tables and lists that name every item of a kind (marked as generated
 sections, after checking that their rows can be rebuilt), and pages for kinds no doc covers.
 It shows each group as a numbered list, asks which to leave out, and asks once more before it
-writes `.docnevis.yml`, the markers, `.docnevis/layout.json` (the planned pages) and the
-workflow.
+writes `.docnevis.yml`, the markers, `.docnevis/layout.json` (the planned pages), the
+workflow and, when the repository has none, a Dependabot file that proposes new DocNevis
+releases.
 
 It keeps only what the repository proves: every proposed glob must match real files and every
 mapped doc must exist; anything else is listed as dropped. A repository too big for one request
@@ -65,7 +66,7 @@ is shown to the AI in parts (one call per part, then one to merge), so nothing i
 | `--force` | | Replace an existing `.docnevis.yml` (its generated sections that still have markers are kept) |
 | `--dry-run` | | Show the config instead of writing anything |
 | `--yes`, `-y` | | Accept everything without asking (needed without a terminal) |
-| `--no-workflow` | | Do not add `.github/workflows/docs.yml` |
+| `--no-workflow` | | Do not add `.github/workflows/docs.yml` (nor `.github/dependabot.yml`) |
 
 ## estimate
 

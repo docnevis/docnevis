@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # needed to compare a pull request with its base
-      - uses: docnevis/docnevis@v1
+      - uses: docnevis/docnevis@v0.1.0
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:
@@ -46,12 +46,13 @@ jobs:
           fail-on: ${{ github.event_name == 'push' && 'never' || 'any' }}
 ```
 
-Then, once per repository:
+It also adds `.github/dependabot.yml` when the repository has none, so new DocNevis releases
+come as pull requests (see [Versions](#versions)). Then, once per repository:
 
 1. Set the API key as a secret: `gh secret set ANTHROPIC_API_KEY`.
 2. In Settings, Actions, General, turn on "Allow GitHub Actions to create and approve pull
    requests" (needed for the docs pull requests).
-3. Commit `.docnevis.yml`, `.docnevis/` and the workflow.
+3. Commit `.docnevis.yml`, `.docnevis/`, the workflow and the Dependabot file.
 
 `docnevis doctor` checks all of it: the workflow (the Action, a checkout with `fetch-depth: 0`,
 known inputs, the permissions), the API key in the step's env, and on GitHub (with `gh`) that
@@ -65,13 +66,26 @@ overwrites another workflow of the same name.
 
 ## Versions
 
-- `docnevis/docnevis@v1` (recommended, what `init` writes) moves to each release that keeps
-  the Action's inputs and outputs working, so you get fixes without editing the workflow.
-- `docnevis/docnevis@v0.1.0` (a release) or a commit SHA stays exactly as it is.
-- `docnevis/docnevis@main` runs the newest code, before it is released; `doctor` notes it.
+Each release of DocNevis has one tag, `vX.Y.Z`: the same version as on PyPI and in
+[CHANGELOG.md](../CHANGELOG.md). A tag never moves, so a workflow runs exactly the DocNevis it
+names; `init` writes the release it is itself (`docnevis/docnevis@v0.1.0`).
 
-A change to the inputs or outputs that needs your workflow edited gets a new major tag (`v2`).
-[CHANGELOG.md](../CHANGELOG.md) lists what each release changed.
+New releases come to you as pull requests. With this in `.github/dependabot.yml` (`init` adds
+it to a repository without one), Dependabot opens a small pull request when a new release comes
+out; read the changelog and merge it:
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+```
+
+`docnevis doctor` notes a repository without such an entry, and a workflow on an older release
+than the DocNevis you run. `docnevis/docnevis@main` runs the newest code before it is released;
+`doctor` notes that too.
 
 ## Inputs
 
@@ -150,7 +164,7 @@ personal token (`docs-token`).
 ## Docs in a separate repository
 
 ```yaml
-      - uses: docnevis/docnevis@v1
+      - uses: docnevis/docnevis@v0.1.0
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:

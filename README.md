@@ -56,7 +56,7 @@ docnevis check path/to/repo              # report outdated docs
 docnevis run path/to/repo --mode write   # fix them; review with git diff
 ```
 
-Then commit `.docnevis.yml`, `.docnevis/` and the workflow `init` added, run
+Then commit `.docnevis.yml`, `.docnevis/` and the workflow files `init` added, run
 `gh secret set ANTHROPIC_API_KEY`, and turn on "Allow GitHub Actions to create and approve pull
 requests" in the repository's Actions settings. From then on every pull request is checked and
 every merge gets a docs pull request. The full walkthrough is in

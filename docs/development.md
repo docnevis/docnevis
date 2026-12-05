@@ -44,10 +44,10 @@ To release:
 
 1. Add a `## X.Y.Z` section at the top of [CHANGELOG.md](../CHANGELOG.md) with what changed.
 2. Set `version = "X.Y.Z"` in `pyproject.toml` and run `uv lock`.
-3. Commit, then tag that commit `vX.Y.Z` and push the tag.
-4. Move the Action's major tag to the same commit, unless the release changes the Action's
-   inputs or outputs in a way that needs workflows edited (then start `v2`):
-   `git tag -f v1 vX.Y.Z` and `git push -f origin v1`.
+3. Write the new version in the workflow examples of
+   [docs/github-action.md](github-action.md) (`docnevis/docnevis@vX.Y.Z`; a test checks it).
+4. Commit, then tag that commit `vX.Y.Z` and push the tag. That tag is also the Action's
+   version: there is no moving tag, and users get the release through Dependabot.
 5. List the release on GitHub Marketplace: once the workflow has created the GitHub release,
    edit it on github.com, tick "Publish this Action to the GitHub Marketplace", keep the
    categories (Code quality, then AI Assisted) and update it. Each release is listed this way;
