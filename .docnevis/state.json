@@ -2,9 +2,9 @@
   "version": 1,
   "sources": {
     "github.com/docnevis/docnevis": {
-      "commit": "c6a2f22d24de75accde5571067b47427816e730b",
-      "facts_sha256": "60becc12b8b48f63141923f781ed4d48d96a855050a753c7e0a30453ea0206e2",
-      "synced_at": "2026-12-03T16:33:47+00:00"
+      "commit": "af1570a57dc1c8613cefbadd08b5e50c88fa2043",
+      "facts_sha256": "0b80cbba18a8d9758bb737469f92b031607496c75179bee20f22d30ed9af7dd3",
+      "synced_at": "2026-12-05T10:15:10+00:00"
     }
   }
 }
