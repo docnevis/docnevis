@@ -45,6 +45,12 @@ To release:
 4. Move the Action's major tag to the same commit, unless the release changes the Action's
    inputs or outputs in a way that needs workflows edited (then start `v2`):
    `git tag -f v1 vX.Y.Z` and `git push -f origin v1`.
+5. List the release on GitHub Marketplace: once the workflow has created the GitHub release,
+   edit it on github.com, tick "Publish this Action to the GitHub Marketplace", keep the
+   categories (Code quality, then AI Assisted) and update it. Each release is listed this way;
+   the listing shows the newest. The first time, an owner of the `docnevis` organization
+   accepts the GitHub Marketplace Developer Agreement (the release form links to it), and
+   publishing needs two-factor authentication.
 
 The tag starts `.github/workflows/release.yml`. It checks that the tag matches the version
 and that the changelog has its section, runs the lint, type check and tests, builds the

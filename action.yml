@@ -1,8 +1,10 @@
 name: DocNevis
 description: Find the docs a code change made outdated, report them on the pull request, and propose fixes.
+# How the Action looks on GitHub Marketplace: a quill ("nevis" is Persian for "writer"), in the
+# logo's green.
 branding:
-  icon: book-open
-  color: blue
+  icon: feather
+  color: green
 
 inputs:
   mode:

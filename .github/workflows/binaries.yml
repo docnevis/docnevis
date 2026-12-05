@@ -79,7 +79,8 @@ jobs:
           "$prog" self cache dist --remove
           left=""
           for d in "$HOME/.local/share/pyapp" "$HOME/Library/Application Support/pyapp" "${LOCALAPPDATA:-/nonexistent}/pyapp"; do
-            if [ -d "$d" ]; then left="$left$(find "$d" -type f | head -5)"; fi
+            # PyApp's lock files (empty markers) may stay.
+            if [ -d "$d" ]; then left="$left$(find "$d" -type f -not -path "*/locks/*" | head -5)"; fi
           done
           if [ -n "$left" ]; then echo "Left behind: $left"; exit 1; fi
       - uses: actions/upload-artifact@v7
