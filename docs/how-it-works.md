@@ -68,7 +68,8 @@ AI for that file. They are kept in `.docnevis/recipes.yml`, readable and reviewa
 AI answers are cached by everything that shapes them, so a question is never paid for twice.
 What the AI read is also kept in the repository (`.docnevis/readings.json`, one line per item,
 carried by the docs pull requests), so a fresh CI runner reads unchanged files exactly as your
-laptop did.
+laptop did. Docs edited by people get their new readings stored by a small docs pull request
+even when nothing needs fixing.
 
 An item's values (its description, say) stay word for word while the item's own lines are
 unchanged: its definition, its body, the comments above it, and lines elsewhere in its file

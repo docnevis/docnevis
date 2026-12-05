@@ -110,7 +110,10 @@ items it adds, updates, renames or removes, and every AI edit shows its reason, 
 end. It carries the labels in [`delivery.labels`](configuration.md#delivery).
 
 Merging it moves the sync point (`.docnevis/state.json`), so the next run checks only what
-changed after that. No pull request is opened when nothing needs to change.
+changed after that. No pull request is opened when nothing needs to change, with one
+exception: after people edit the docs on the default branch, a small pull request stores the
+new readings of those docs (`.docnevis/readings.json`), so later runs read them without AI
+and always the same way.
 
 **Edits on the docs pull request.** You can edit it like any other pull request: DocNevis never
 pushes over your commits. Its next update is a new commit on top of yours, merged line by line

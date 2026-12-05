@@ -1699,13 +1699,15 @@ def _deliver_run(
     """`--mode pr`: a docs PR, and with the docs in a separate repo a PR on the code repo."""
     files, removed, same_docs = output.files, output.removed, output.same_docs
     # The sync state and the readings alone are not worth a PR, unless they record hand edits
-    # (merging the PR records them, so they are not reported again).
+    # (merging the PR records them, so they are not reported again) or new readings of the
+    # docs (until they are stored, every run reads those docs with AI again).
     machine = {str(STATE_FILE), str(READINGS_FILE)}
+    readings = result.readings
     docs_changed = (
         bool(set(files) - machine)
         or bool(removed and same_docs)
         or bool(
-            (result.hand_edits or written_changed or result.readings.moved)
+            (result.hand_edits or written_changed or readings.moved or readings.docs_changed)
             and str(READINGS_FILE) in files
         )
     )

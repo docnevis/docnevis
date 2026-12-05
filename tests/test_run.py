@@ -462,6 +462,39 @@ def test_run_pr_without_section_changes_opens_nothing(
     assert "no docs PR was opened" in result.output
 
 
+def test_run_pr_stores_new_readings_of_docs_people_edited(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # DocNevis on itself: after doc edits on main, every quiet run read those docs with AI
+    # again (and could read them a little differently), because only a docs PR stores
+    # readings and nothing needed fixing.
+    (repo / "api" / "sprocket.go").unlink()
+    opened: list[dict[str, Any]] = []
+
+    def fake_open(docs_root: Path, files: dict[str, str], **kwargs: Any) -> Any:
+        opened.append({"files": files, **kwargs})
+        for name, text in files.items():  # as if merged
+            (repo / name).parent.mkdir(parents=True, exist_ok=True)
+            (repo / name).write_text(text)
+        return PullRequest("https://gh/pr/1", "b", True)
+
+    monkeypatch.setattr(cli, "open_docs_pr", fake_open)
+    assert CliRunner().invoke(cli.app, ["run", str(repo), "--mode", "pr"]).exit_code == 0
+    opened.clear()
+    # A person adds a sentence: no fix needed, but the doc's reading is new.
+    doc = repo / "docs" / "c.md"
+    doc.write_text(doc.read_text() + "\nSee the code for details.\n")
+    result = CliRunner().invoke(cli.app, ["run", str(repo), "--mode", "pr"])
+    assert result.exit_code == 0, result.output
+    (call,) = opened
+    assert set(call["files"]) == {".docnevis/state.json", ".docnevis/readings.json"}
+    assert "read the docs the same way, without AI" in call["body"]
+    # Stored: the next run opens nothing.
+    monkeypatch.setattr(cli, "open_docs_pr", lambda *a, **k: pytest.fail("no PR expected"))
+    result = CliRunner().invoke(cli.app, ["run", str(repo), "--mode", "pr"])
+    assert result.exit_code == 0 and "no docs PR was opened" in result.output
+
+
 def test_run_rejects_bad_mode(repo: Path) -> None:
     result = CliRunner().invoke(cli.app, ["run", str(repo), "--mode", "yolo"])
     assert result.exit_code == 1 and "--mode" in result.output

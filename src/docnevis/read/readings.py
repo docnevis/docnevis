@@ -100,6 +100,7 @@ class Readings:
     _used_values: set[tuple[str, str]] = field(default_factory=set)
     _used_docs: set[tuple[str, str]] = field(default_factory=set)
     _loaded: str = ""
+    _loaded_docs: str = "[]"  # no doc readings (as `_docs_json` writes it)
 
     # --- which models' readings count ---------------------------------------------------
 
@@ -328,6 +329,16 @@ class Readings:
     def changed(self) -> bool:
         return self.to_json() != self._loaded
 
+    @property
+    def docs_changed(self) -> bool:
+        """The stored readings of the docs changed: a doc, or the names it is compared with,
+        changed since they were stored. Worth a docs PR on its own: until they are stored,
+        every run reads those docs with AI again, and may read them a little differently."""
+        return self._docs_json() != self._loaded_docs
+
+    def _docs_json(self) -> str:
+        return json.dumps(self._data().get("docs", []), sort_keys=True)
+
     def summary(self) -> list[str]:
         """What a docs PR should say about changes to the stored readings that no doc change
         explains."""
@@ -352,6 +363,12 @@ class Readings:
             notes.append(
                 f"`{READINGS_FILE}`: {why}. The stored readings are replaced; values the docs "
                 "show stay tied to the code, so their wording does not change because of it."
+            )
+        elif self.docs_changed:
+            notes.append(
+                f"`{READINGS_FILE}`: the docs, or the items they are compared with, changed "
+                "since their readings were stored. Storing the new readings lets later runs "
+                "read the docs the same way, without AI."
             )
         if self._migrated:
             notes.append(
@@ -406,6 +423,7 @@ class Readings:
                 {str(k): str(v) for k, v in item.get("fields", {}).items()},
             )
         result._loaded = result.to_json()
+        result._loaded_docs = result._docs_json()
         return result
 
     @classmethod
@@ -414,6 +432,7 @@ class Readings:
         if not path.is_file():
             result = cls()
             result._loaded = result.to_json()
+            result._loaded_docs = result._docs_json()
             return result
         return cls.from_json(path.read_text(encoding="utf-8"), path)
 
