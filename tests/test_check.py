@@ -1411,3 +1411,17 @@ def test_an_item_of_another_kind_the_doc_is_checked_for_is_not_missing() -> None
         claims.add(Claim("docs/a.md", "env", 1, name, line))
     findings = analyze(config, facts, claims, {"docs/a.md": [line]})
     assert [f.names for f in findings if f.kind == "unknown"] == [["NO_SUCH_VAR"]]
+
+
+def test_a_negated_flag_after_its_command_is_that_flag() -> None:
+    # DocNevis's own docs: "`init --no-local`" was read as an unknown option, and an AI fix
+    # replaced it with another option; `--no-local` is the negated form of init's `--local`.
+    def opt(name: str, command: str) -> Fact:
+        fact = Fact("opt", name, {"name": name, "command": command})
+        fact.qualify("command")
+        return fact
+
+    known = [opt("--local", "init"), opt("--docs", "check")]
+    assert match_fact("init --no-local", known).name == "init --local"
+    assert match_fact("--no-local", known).name == "init --local"
+    assert match_fact("init --no-such-flag", known) is None
