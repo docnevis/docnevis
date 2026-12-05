@@ -11,6 +11,7 @@ from docnevis.llm import pricing
 from docnevis.llm.base import (
     BadAnswer,
     LLMError,
+    MissingCredentials,
     ProviderUnavailable,
     RefusalError,
     Request,
@@ -67,7 +68,7 @@ class AnthropicProvider:
                 # provider, and says when it waits.
                 self._client = anthropic.Anthropic(max_retries=0)
             except anthropic.AnthropicError as e:
-                raise ProviderUnavailable(
+                raise MissingCredentials(
                     f"{self.name}: no Anthropic credentials found. {NO_CREDENTIALS}"
                 ) from e
         return self._client
@@ -136,13 +137,13 @@ class AnthropicProvider:
             raise Unreachable(f"{self.name}: cannot reach the Anthropic API") from e
         except anthropic.AnthropicError as e:
             # Credentials are read when the first request is made (a profile file, a key).
-            raise ProviderUnavailable(f"{self.name}: {e} {NO_CREDENTIALS}") from e
+            raise MissingCredentials(f"{self.name}: {e} {NO_CREDENTIALS}") from e
         except TypeError as e:
             # With no key, token or profile at all, the SDK raises a TypeError ("Could not
             # resolve authentication method") before sending anything.
             if "authentication method" not in str(e):
                 raise
-            raise ProviderUnavailable(
+            raise MissingCredentials(
                 f"{self.name}: no Anthropic credentials found. {NO_CREDENTIALS}"
             ) from e
 

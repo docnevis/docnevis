@@ -23,7 +23,8 @@ prints the version.
 
 **Exit codes:** `0` done; `1` findings with `--fail-on any`, a check that found sections out
 of date, or a problem `doctor` found; `2` a wrong option; `3` the run stopped at its cost or
-token limit (what it did is kept; run it again to continue).
+token limit (what it did is kept; run it again to continue); `4` an AI provider has no
+credentials at all (no key, token or profile).
 
 **Which part of the code is checked.** `check`, `run` and `fix` check what changed since the
 docs were last synced (the commit recorded in `.docnevis/state.json`), or everything when

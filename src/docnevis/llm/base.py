@@ -108,6 +108,11 @@ class ProviderUnavailable(LLMError):
     """The provider cannot be used at all (missing CLI, no credentials, server down)."""
 
 
+class MissingCredentials(ProviderUnavailable):
+    """No key, token or profile for a provider at all. In GitHub Actions that is often a pull
+    request from Dependabot or a fork, which GitHub gives no repository secrets."""
+
+
 class TemporaryError(LLMError):
     """A call that may work when it is made again a little later: rate limited, overloaded,
     a server error or a dropped connection (`timeout`: the request took too long). The router

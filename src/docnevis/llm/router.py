@@ -27,6 +27,7 @@ from docnevis.llm.base import (
     BadAnswer,
     LLMError,
     LLMProvider,
+    MissingCredentials,
     PrivacyViolation,
     ProviderUnavailable,
     Request,
@@ -93,6 +94,11 @@ def build_provider(name: str, cfg: ProviderConfig) -> LLMProvider:
     if extra is not None:
         return extra.build(name, cfg)
     api_key = os.environ.get(cfg.api_key_env) if cfg.api_key_env else None
+    if cfg.api_key_env and not api_key:
+        raise MissingCredentials(
+            f"{name}: {cfg.api_key_env} is not set. Set it to the provider's key (the setting "
+            f"`api_key_env` names it), or remove `api_key_env` if the server needs no key."
+        )
     if cfg.type == "ollama":
         ollama = OllamaProvider(
             name, cfg.base_url or "http://localhost:11434", api_key=api_key, timeout=cfg.timeout

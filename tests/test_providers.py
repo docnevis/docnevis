@@ -343,3 +343,20 @@ def test_ollama_context_window_fits_the_prompt() -> None:
     assert context_window(small) == 8192
     big = Request.single("m", "x" * 70_000, max_tokens=4096)  # ~20,000 tokens
     assert context_window(big) == 32768  # next power of two above ~24,600
+
+
+def test_a_named_key_variable_that_is_not_set_is_missing_credentials(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from docnevis.config import ProviderConfig
+    from docnevis.llm.base import MissingCredentials
+    from docnevis.llm.router import build_provider
+
+    monkeypatch.delenv("MY_SERVER_KEY", raising=False)
+    cfg = ProviderConfig(
+        type="openai-compatible", base_url="http://gpu:8000/v1", api_key_env="MY_SERVER_KEY"
+    )
+    with pytest.raises(MissingCredentials, match="MY_SERVER_KEY is not set"):
+        build_provider("srv", cfg)
+    monkeypatch.setenv("MY_SERVER_KEY", "k")
+    assert build_provider("srv", cfg) is not None

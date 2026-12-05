@@ -94,7 +94,7 @@ from docnevis.initsections import (
     propose_sections,
 )
 from docnevis.llm.anthropic import BATCH_PRICE, AnthropicProvider
-from docnevis.llm.base import BudgetExceeded, LLMError, ProviderUnavailable
+from docnevis.llm.base import BudgetExceeded, LLMError, MissingCredentials, ProviderUnavailable
 from docnevis.llm.local import OllamaProvider
 from docnevis.llm.plugins import PluginError, plugin
 from docnevis.llm.router import CallLog, Router, build_provider
@@ -245,9 +245,14 @@ def unexpected(e: BaseException) -> str:
     )
 
 
-def _fail(message: str) -> typer.Exit:
-    err.print(f"[red]error:[/red] {esc(message)}")
-    return typer.Exit(1)
+# Exit code when an AI provider has no credentials at all: the Action passes such a pull request
+# check with a notice (Dependabot's and forks' pull requests get no repository secrets).
+NO_CREDENTIALS_EXIT = 4
+
+
+def _fail(message: str | BaseException) -> typer.Exit:
+    err.print(f"[red]error:[/red] {esc(str(message))}")
+    return typer.Exit(NO_CREDENTIALS_EXIT if isinstance(message, MissingCredentials) else 1)
 
 
 def _load(repo: Path) -> tuple[Config, Path | None]:
@@ -461,7 +466,7 @@ def init(
         if flow.dependabot:
             _write_file(repo / DEPENDABOT_FILE, flow.dependabot)
     except (ValueError, LLMError, ConfigError, GitError, FileExistsError) as e:
-        raise _fail(str(e)) from e
+        raise _fail(e) from e
     _init_next_steps(target, flow, sections, pages)
 
 
@@ -708,7 +713,7 @@ def estimate(
         _report_too_big(code_inv, docs_inv)
         result = estimate_run(config, code_inv, docs_inv, since=since, reread=reread)
     except (ConfigError, GitError) as e:
-        raise _fail(str(e)) from e
+        raise _fail(e) from e
 
     if path is None:
         out.print(f"[yellow]No {CONFIG_NAME} found; using defaults for the whole repo.[/yellow]")
@@ -801,7 +806,7 @@ def doctor(
     try:
         config, path = _load(repo)
     except ConfigError as e:
-        raise _fail(str(e)) from e
+        raise _fail(e) from e
     out.print(f"Config: {esc(path or 'none (defaults; run `docnevis init`)')}")
     out.print(f"Privacy: {esc(config.llm.privacy)}")
     problems = 0
@@ -993,7 +998,7 @@ def read(
         path = output or repo / FACTS_FILE
         result.current.save(path)
     except (ConfigError, ReadError, LLMError, GitError) as e:
-        raise _fail(str(e)) from e
+        raise _fail(e) from e
 
     out.print(f"Mode: {esc(result.mode)}")
     _print_facts(result.current)
@@ -1333,7 +1338,7 @@ def check(
     except RunStopped as stop:
         raise _stopped(stop, report=report, json_out=json_out) from None
     except (ConfigError, ReadError, LLMError, GitError) as e:
-        raise _fail(str(e)) from e
+        raise _fail(e) from e
     _finish(result, router, started, report=report, json_out=json_out)
     if github_annotations:
         _print_annotations(repo, docs_inv, result)
@@ -1456,7 +1461,7 @@ def run(
     except RunStopped as stop:
         raise _stopped(stop, report=report, json_out=json_out) from None
     except (ConfigError, ReadError, LLMError, GitError) as e:
-        raise _fail(str(e)) from e
+        raise _fail(e) from e
     _finish(result, router, started, report=report, json_out=json_out)
     if github_annotations:
         _print_annotations(repo, docs_inv, result)
@@ -1599,7 +1604,7 @@ def _plan_run_changes(
             ai=ai_fixes,
         )
     except (ConfigError, ReadError, LLMError, GitError) as e:
-        raise _fail(str(e)) from e
+        raise _fail(e) from e
 
 
 def _add_ai_docs(
@@ -1629,7 +1634,7 @@ def _add_ai_docs(
             router, config, new_code, new_docs, result.read.current, refresh, gone, renamed
         )
     except LLMError as e:
-        raise _fail(str(e)) from e
+        raise _fail(e) from e
     output.ai_notes = ai.problems + [f"left out: {note}" for note in ai.dropped]
     for note in output.ai_notes:
         out.print(f"[yellow]{esc(note)}[/yellow]")
@@ -1801,7 +1806,7 @@ def _deliver_run(
             )
             _print_pr("code repo PR", pr)
     except DeliveryError as e:
-        raise _fail(str(e)) from e
+        raise _fail(e) from e
 
 
 def _stopped_summary(reason: str, left: list[Finding]) -> str:
@@ -1951,7 +1956,7 @@ def update(
         edits = doc_edits(config, current, facts, readings)
         updates = managed_updates(config, docs_inv, facts, repo)
     except (ConfigError, ReadError, LLMError, GitError) as e:
-        raise _fail(str(e)) from e
+        raise _fail(e) from e
     if edits:
         out.print(Markdown("\n".join(hand_markdown(edits))))
 
@@ -2075,7 +2080,7 @@ def recipes_learn(
                 dropped += removed
             table.add_row(esc(name), str(len(expected)), str(result.attempts), status)
     except (ConfigError, LLMError, RecipeError) as e:
-        raise _fail(str(e)) from e
+        raise _fail(e) from e
     out.print(table)
     if accepted or dropped:
         saved = esc(book.save(repo))
@@ -2144,7 +2149,7 @@ def recipes_check(repo: RepoArg = Path("."), fact_type: TypesOpt = None) -> None
             mark = "[green]ok[/green]" if agreement.ok else "[red]differs[/red]"
             out.print(f"  {mark}  {esc(name)}: {esc(agreement.summary())}")
     except (ConfigError, LLMError, RecipeError) as e:
-        raise _fail(str(e)) from e
+        raise _fail(e) from e
     if failed:
         out.print("Re-learn with `docnevis recipes learn --type <fact type>`.")
         raise typer.Exit(1)
@@ -2156,7 +2161,7 @@ def recipes_list(repo: RepoArg = Path(".")) -> None:
     try:
         book = RecipeBook.load(repo)
     except RecipeError as e:
-        raise _fail(str(e)) from e
+        raise _fail(e) from e
     if not book.recipes:
         out.print("No recipes yet. Create them with `docnevis recipes learn`.")
         return
@@ -2207,7 +2212,7 @@ def fix(
             managed=False,
         )
     except (ConfigError, ReadError, LLMError, GitError) as e:
-        raise _fail(str(e)) from e
+        raise _fail(e) from e
     _print_prose(changes.prose)
     _print_sections(changes.sections)
     if write:
@@ -2298,7 +2303,7 @@ def generate(
         out.print(f"Planning and writing with [bold]{esc(router.route('write').model)}[/bold]...")
         result = generate_docs(router, config, code_inv, docs_inv, facts)
     except (ConfigError, ReadError, LLMError, GitError) as e:
-        raise _fail(str(e)) from e
+        raise _fail(e) from e
 
     if not result.target_types:
         out.print("Every kind of fact already has docs; nothing to generate.")
@@ -2400,7 +2405,7 @@ def ai_docs(
         )
         _report_refresh(refresh)
     except (ConfigError, ReadError, LLMError, GitError) as e:
-        raise _fail(str(e)) from e
+        raise _fail(e) from e
     if edits:
         cards = config.ai_docs.out.rstrip("/") + "/cards/"
         out.print(Markdown("\n".join(hand_markdown(edits, cards))))
