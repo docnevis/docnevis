@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # needed to compare a pull request with its base
-      - uses: docnevis/docnevis@main
+      - uses: docnevis/docnevis@v1
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:
@@ -62,6 +62,16 @@ Settings it cannot read (they need admin access) are a note, not a problem.
 that a GitHub-hosted runner cannot reach (Ollama on your machine; use a self-hosted runner, or
 `init --no-local` for Claude only), or when the docs repository is not on GitHub. It never
 overwrites another workflow of the same name.
+
+## Versions
+
+- `docnevis/docnevis@v1` (recommended, what `init` writes) moves to each release that keeps
+  the Action's inputs and outputs working, so you get fixes without editing the workflow.
+- `docnevis/docnevis@v0.1.0` (a release) or a commit SHA stays exactly as it is.
+- `docnevis/docnevis@main` runs the newest code, before it is released; `doctor` notes it.
+
+A change to the inputs or outputs that needs your workflow edited gets a new major tag (`v2`).
+[CHANGELOG.md](../CHANGELOG.md) lists what each release changed.
 
 ## Inputs
 
@@ -140,7 +150,7 @@ personal token (`docs-token`).
 ## Docs in a separate repository
 
 ```yaml
-      - uses: docnevis/docnevis@main
+      - uses: docnevis/docnevis@v1
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:

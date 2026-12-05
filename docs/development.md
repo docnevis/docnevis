@@ -42,6 +42,9 @@ To release:
 1. Add a `## X.Y.Z` section at the top of [CHANGELOG.md](../CHANGELOG.md) with what changed.
 2. Set `version = "X.Y.Z"` in `pyproject.toml` and run `uv lock`.
 3. Commit, then tag that commit `vX.Y.Z` and push the tag.
+4. Move the Action's major tag to the same commit, unless the release changes the Action's
+   inputs or outputs in a way that needs workflows edited (then start `v2`):
+   `git tag -f v1 vX.Y.Z` and `git push -f origin v1`.
 
 The tag starts `.github/workflows/release.yml`. It checks that the tag matches the version
 and that the changelog has its section, runs the lint, type check and tests, builds the

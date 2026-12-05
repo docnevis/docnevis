@@ -13,8 +13,9 @@ from docnevis.repo import GitError, _git
 
 # A path inside the repository: written with / on every system.
 WORKFLOW_FILE = PurePosixPath(".github") / "workflows" / "docs.yml"
-# The Action's version the workflow uses (a release tag once DocNevis publishes one).
-ACTION_REF = f"{ACTION}@main"
+# The Action's version the workflow uses: `v1` moves to each release that keeps its inputs
+# working (docs/github-action.md, "Versions").
+ACTION_REF = f"{ACTION}@v1"
 
 
 @dataclass

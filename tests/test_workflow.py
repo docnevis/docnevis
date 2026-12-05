@@ -21,6 +21,7 @@ def test_the_workflow_passes_doctor(tmp_path: Path) -> None:
     plan = plan_workflow(tmp_path, config, "o/docs")
     assert plan.skipped == "" and plan.secrets == ["ANTHROPIC_API_KEY", "DOCS_TOKEN"]
     assert "branches: [main]" in plan.text and "docs-repository: o/docs" in plan.text
+    assert "uses: docnevis/docnevis@v1" in plan.text
     _write(tmp_path, config, plan.text)
     (wf,), _ = find_workflows(tmp_path)
     checks = check_workflow(wf, tmp_path, tmp_path / ".docnevis.yml")

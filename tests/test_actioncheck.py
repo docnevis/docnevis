@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: docnevis/docnevis@main
+      - uses: docnevis/docnevis@v1
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:
@@ -72,6 +72,11 @@ def test_a_good_workflow_has_no_problem(tmp_path: Path) -> None:
     assert any(
         "ANTHROPIC_API_KEY is set from ${{ secrets.ANTHROPIC_API_KEY }}" in t for _, t in checks
     )
+
+
+def test_the_main_branch_is_noted_as_unreleased(tmp_path: Path) -> None:
+    checks = _checks(_repo(tmp_path, GOOD.replace("docnevis@v1", "docnevis@main")))
+    assert [level for level, t in checks if "before it is released" in t] == ["note"]
 
 
 def test_a_broken_workflow_says_what_to_fix(tmp_path: Path) -> None:

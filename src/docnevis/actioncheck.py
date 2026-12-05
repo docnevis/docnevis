@@ -146,7 +146,15 @@ def check_workflow(wf: Workflow, repo: Path, config_path: Path | None) -> list[C
     uses = str(step.get("uses"))
     out.append(Check("ok", f"{wf.path} (job `{wf.job}`) uses {uses}"))
     if "@" not in uses:
-        out.append(Check("problem", f"`uses: {uses}` needs a version, e.g. `{ACTION}@main`."))
+        out.append(Check("problem", f"`uses: {uses}` needs a version, e.g. `{ACTION}@v1`."))
+    elif uses.rsplit("@", 1)[1] in ("main", "master"):
+        out.append(
+            Check(
+                "note",
+                f"`{uses}` runs DocNevis's newest code, before it is released; "
+                f"`{ACTION}@v1` follows the releases.",
+            )
+        )
     inputs = wf.inputs
     for key in sorted(set(inputs) - ACTION_INPUTS):
         out.append(
