@@ -1,6 +1,6 @@
 [project]
 name = "docnevis"
-version = "0.1.0"
+version = "0.1.1"
 description = "AI-maintained documentation that follows your code: finds docs a commit makes outdated and proposes fixes."
 dynamic = ["readme"]
 license = "Apache-2.0"
