@@ -40,7 +40,7 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: astral-sh/setup-uv@v10.3.2
+    - uses: astral-sh/setup-uv@v10.4.2
       with:
         # uv 0.13.4+ carries the eMudhra/emSign CA fix.
         version: "0.13.6"
