@@ -16,8 +16,21 @@ from pathlib import Path
 
 from docnevis.config import CODE_PREFIX
 from docnevis.impact import Finding, suggest_path
+from docnevis.localdir import LOCAL_DIR
 from docnevis.managed import find_regions
 from docnevis.repo import is_ignored
+
+# DocNevis's own files, which docs may name in any repository whether or not this one has them
+# yet: the layout `init` plans until `generate` writes it, the files of a docs repository, the
+# local folder of saved answers.
+LOCAL = str(LOCAL_DIR)
+DOCNEVIS_FILES = {
+    ".docnevis.yml",
+    ".docnevis",
+    LOCAL,
+    *(f".docnevis/{n}" for n in ("state.json", "readings.json", "decisions.json", "recipes.yml")),
+    ".docnevis/layout.json",
+}
 
 # Code (`x`, reST ``x``, AsciiDoc `+x+`) or bold (**x**, AsciiDoc *x*).
 _MARKED = re.compile(
@@ -55,7 +68,7 @@ class PathIndex:
 
     def exists(self, path: str) -> bool:
         p = path.strip("/")
-        if p in self._now or p in self._dirs:
+        if p in self._now or p in self._dirs or p in DOCNEVIS_FILES or p.startswith(LOCAL + "/"):
             return True
         roots = [r for r in (self.root, self.docs_root) if r is not None]
         # A path the ignore rules cover is made locally (build output, a generated list): it
