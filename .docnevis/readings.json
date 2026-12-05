@@ -2,25 +2,25 @@
  "version": 2,
  "read_with": "claude-haiku-5-5",
  "files": [
-  {"file": "action.yml", "type": "action_input", "key": "a00a1bfb8e6a2afc", "facts": [
-   {"name": "ai-fixes", "fields": {"default": "true", "description": "In mode pr, also fix outdated text and add missing sections with AI (true or false).", "required": "false"}, "evidence": [{"line": 16, "quote": "ai-fixes: description: \"In mode pr, also fix outdated text and add missing sections with AI (true or false).\" default: \"true\""}]},
-   {"name": "args", "fields": {"default": "", "description": "Extra arguments for `docnevis run`, for example `--scratch`.", "required": "false"}, "evidence": [{"line": 31, "quote": "args: description: Extra arguments for `docnevis run`, for example `--scratch`. default: \"\""}]},
-   {"name": "comment", "fields": {"default": "true", "description": "Post the report as a comment on the pull request (updated in place on later runs).", "required": "false"}, "evidence": [{"line": 19, "quote": "comment: description: Post the report as a comment on the pull request (updated in place on later runs). default: \"true\""}]},
-   {"name": "docs-ref", "fields": {"default": "", "description": "Branch of the docs repository to check and to target with docs PRs.", "required": "false"}, "evidence": [{"line": 25, "quote": "docs-ref: description: Branch of the docs repository to check and to target with docs PRs. default: \"\""}]},
-   {"name": "docs-repository", "fields": {"default": "", "description": "owner/name of the docs repository, when docs live outside this repository.", "required": "false"}, "evidence": [{"line": 22, "quote": "docs-repository: description: \"owner/name of the docs repository, when docs live outside this repository.\" default: \"\""}]},
-   {"name": "docs-token", "fields": {"default": "${{ github.token }}", "description": "Token that can read the docs repository (and push and open PRs there for mode pr). For a separate docs repository, a fine-grained token with Contents and Pull requests (read and write) on it; the workflow's own token cannot reach another repository.", "required": "false"}, "evidence": [{"line": 28, "quote": "docs-token: description: \"Token that can read the docs repository (and push and open PRs there for mode pr). For a separate docs repository, a fine-grained token with Contents and Pull requests (read and write) on it; the workflow's own token cannot reach another repository.\" default: ${{ github.token }}"}]},
-   {"name": "fail-on", "fields": {"default": "any", "description": "never, or any: fail this check when docs need attention.", "required": "false"}, "evidence": [{"line": 13, "quote": "fail-on: description: \"never, or any: fail this check when docs need attention.\" default: any"}]},
-   {"name": "mode", "fields": {"default": "report", "description": "report: only report. pr: also open or update a pull request on the docs repository with rebuilt sections.", "required": "false"}, "evidence": [{"line": 10, "quote": "mode: description: \"report: only report. pr: also open or update a pull request on the docs repository with rebuilt sections.\" default: report"}]}
+  {"file": "action.yml", "type": "action_input", "key": "c3e5da7bfa3e2a5f", "facts": [
+   {"name": "ai-fixes", "fields": {"default": "true", "description": "In mode pr, also fix outdated text and add missing sections with AI (true or false).", "required": "false"}, "evidence": [{"line": 16, "quote": "ai-fixes:"}]},
+   {"name": "args", "fields": {"default": "", "description": "Extra arguments for `docnevis run`, for example `--scratch`.", "required": "false"}, "evidence": [{"line": 31, "quote": "args:"}]},
+   {"name": "comment", "fields": {"default": "true", "description": "Post the report as a comment on the pull request (updated in place on later runs).", "required": "false"}, "evidence": [{"line": 19, "quote": "comment:"}]},
+   {"name": "docs-ref", "fields": {"default": "", "description": "Branch of the docs repository to check and to target with docs PRs.", "required": "false"}, "evidence": [{"line": 25, "quote": "docs-ref:"}]},
+   {"name": "docs-repository", "fields": {"default": "", "description": "owner/name of the docs repository, when docs live outside this repository.", "required": "false"}, "evidence": [{"line": 22, "quote": "docs-repository:"}]},
+   {"name": "docs-token", "fields": {"default": "${{ github.token }}", "description": "Token that can read the docs repository (and push and open PRs there for mode pr). For a separate docs repository, a fine-grained token with Contents and Pull requests (read and write) on it; the workflow's own token cannot reach another repository.", "required": "false"}, "evidence": [{"line": 28, "quote": "docs-token:"}]},
+   {"name": "fail-on", "fields": {"default": "any", "description": "never, or any: fail this check when docs need attention.", "required": "false"}, "evidence": [{"line": 13, "quote": "fail-on:"}]},
+   {"name": "mode", "fields": {"default": "report", "description": "report: only report. pr: also open or update a pull request on the docs repository with rebuilt sections.", "required": "false"}, "evidence": [{"line": 10, "quote": "mode:"}]}
   ]},
-  {"file": "action.yml", "type": "action_input#fields", "key": "b59837bd038a1f67", "facts": [
-   {"name": "aifixes", "fields": {"required": "none"}},
-   {"name": "args", "fields": {"required": "none"}},
-   {"name": "comment", "fields": {"required": "none"}},
-   {"name": "docsref", "fields": {"required": "none"}},
-   {"name": "docsrepository", "fields": {"required": "none"}},
-   {"name": "docstoken", "fields": {"required": "none"}},
-   {"name": "failon", "fields": {"required": "none"}},
-   {"name": "mode", "fields": {"required": "none"}}
+  {"file": "action.yml", "type": "action_input#fields", "key": "237945aa774a61bc", "facts": [
+   {"name": "aifixes", "fields": {"required": "false"}},
+   {"name": "args", "fields": {"required": "false"}},
+   {"name": "comment", "fields": {"required": "false"}},
+   {"name": "docsref", "fields": {"required": "false"}},
+   {"name": "docsrepository", "fields": {"required": "false"}},
+   {"name": "docstoken", "fields": {"required": "false"}},
+   {"name": "failon", "fields": {"required": "false"}},
+   {"name": "mode", "fields": {"required": "false"}}
   ]},
   {"file": "scripts/install.ps1", "type": "install_variable", "key": "14c60a1a3324a36f", "facts": [
    {"name": "DOCNEVIS_DOWNLOAD_URL", "fields": {"default": "", "description": "If set, overrides the download base URL for the binary and SHA256SUMS; otherwise the base is derived from GitHub releases based on the version."}, "evidence": [{"line": 17, "quote": "if ($env:DOCNEVIS_DOWNLOAD_URL) {"}]},
@@ -276,8 +276,7 @@
    {"name": "ollama", "fields": {"description": "A model server such as Ollama, usually at a local address, where the CPU thread count can be set.", "local": "yes"}},
    {"name": "openaicompatible", "fields": {"description": "Any server that speaks the OpenAI-compatible API, reached at the base_url the config requires.", "local": "depends on base_url"}}
   ]},
-  {"file": "src/docnevis/docpaths.py", "type": "env_var", "key": "19e1443925d7d877", "facts": []},
-  {"file": "src/docnevis/impact.py", "type": "env_var", "key": "a9243201942ecac7", "facts": []},
+  {"file": "src/docnevis/impact.py", "type": "env_var", "key": "40b2a9b284632274", "facts": []},
   {"file": "src/docnevis/llm/anthropic.py", "type": "env_var", "key": "0ec7dd57981eace4", "facts": []},
   {"file": "src/docnevis/llm/anthropic.py", "type": "llm_provider_type", "key": "fbefef9f74268f2b", "facts": [
    {"name": "anthropic", "fields": {"description": "Claude through the Anthropic API (API key or `ant auth login` profile).", "local": "false"}, "evidence": [{"line": 56, "quote": "kind = \"anthropic\""}]}
@@ -299,9 +298,7 @@
   {"file": "src/docnevis/llm/router.py", "type": "llm_provider_type", "key": "2eee62bcc8bebc99", "facts": [
    {"name": "anthropic", "fields": {"description": "Anthropic API provider, built as AnthropicProvider(name) with no base URL or key setting in build_provider", "local": ""}, "evidence": [{"line": 91, "quote": "if cfg.type == \"anthropic\":"}]},
    {"name": "ollama", "fields": {"description": "Ollama server provider, built as OllamaProvider with a default base URL of http://localhost:11434 and optional api_key_env", "local": "yes"}, "evidence": [{"line": 102, "quote": "if cfg.type == \"ollama\":"}]}
-  ]},
-  {"file": "src/docnevis/write/apply.py", "type": "env_var", "key": "cc2ea6ad9755d04e", "facts": []},
-  {"file": "src/docnevis/write/prose.py", "type": "env_var", "key": "e3006a751999e5c3", "facts": []}
+  ]}
  ],
  "values": [
   {"type": "action_input", "name": "ai-fixes", "window": "f5aadeba7ce7f247", "fields": {"required": "false"}},
@@ -737,7 +734,7 @@
    {"line": 23, "names": ["DOCNEVIS_INSTALL_DIR", "DOCNEVIS_VERSION"], "quote": "your PATH). `DOCNEVIS_VERSION=0.1.2` installs a given release, `DOCNEVIS_INSTALL_DIR` another"},
    {"line": 24, "names": ["DOCNEVIS_DOWNLOAD_URL"], "quote": "folder, and `DOCNEVIS_DOWNLOAD_URL` downloads from a mirror (a folder with a release's files)"}
   ]},
-  {"doc": "docs/github-action.md", "type": "action_input", "key": "1f3c0c3f663b0ad1", "lines": [
+  {"doc": "docs/github-action.md", "type": "action_input", "key": "8c4befece1db310b", "lines": [
    {"line": 45, "names": ["mode"], "quote": "mode: ${{ github.event_name == 'push' && 'pr' || 'report' }}"},
    {"line": 46, "names": ["fail-on"], "quote": "fail-on: ${{ github.event_name == 'push' && 'never' || 'any' }}"},
    {"line": 94, "names": ["mode"], "quote": "| `mode` | `report` | `report`: report only. `pr`: also open or update a pull request with the fixes on the docs repository |"},
@@ -746,20 +743,20 @@
    {"line": 97, "names": ["comment"], "quote": "| `comment` | `true` | Post the report as a comment on the pull request, updated in place on later runs |"},
    {"line": 98, "names": ["docs-repository"], "quote": "| `docs-repository` | | `owner/name` of the docs repository, when the docs live outside this one |"},
    {"line": 99, "names": ["docs-ref"], "quote": "| `docs-ref` | the default branch | The branch of the docs repository to check and to target with docs pull requests |"},
-   {"line": 100, "names": ["docs-token", "mode"], "quote": "| `docs-token` | the workflow's token | A token that can read the docs repository, and push and open pull requests there for `mode: pr` |"},
+   {"line": 100, "names": ["docs-token"], "quote": "| `docs-token` | the workflow's token | A token that can read the docs repository, and push and open pull requests there for `mode: pr` |"},
    {"line": 101, "names": ["args"], "quote": "| `args` | | More options for `docnevis run`, such as `--scratch` or `--batch` |"},
    {"line": 167, "names": ["docs-token"], "quote": "personal token (`docs-token`)."},
    {"line": 176, "names": ["docs-repository"], "quote": "docs-repository: my-org/my-docs"},
    {"line": 177, "names": ["docs-token"], "quote": "docs-token: ${{ secrets.DOCS_TOKEN }}"},
    {"line": 178, "names": ["mode"], "quote": "mode: ${{ github.event_name == 'push' && 'pr' || 'report' }}"},
    {"line": 179, "names": ["fail-on"], "quote": "fail-on: ${{ github.event_name == 'push' && 'never' || 'any' }}"},
-   {"line": 182, "names": ["docs-token"], "quote": "The workflow's own token cannot reach another repository, so `docs-token` must be one that"},
    {"line": 220, "names": ["args"], "quote": "cost and time before you run it; on a big repository, `args: --batch` halves the price."}
   ]},
-  {"doc": "docs/github-action.md", "type": "cli_command", "key": "36410997c95172b4", "lines": [
+  {"doc": "docs/github-action.md", "type": "cli_command", "key": "ad92226f7316769d", "lines": [
    {"line": 13, "names": ["init"], "quote": "`docnevis init` adds this workflow as `.github/workflows/docs.yml` (`--no-workflow` skips it):"},
    {"line": 57, "names": ["doctor"], "quote": "`docnevis doctor` checks all of it: the workflow (the Action, a checkout with `fetch-depth: 0`,"},
    {"line": 62, "names": ["init"], "quote": "`init` adds no workflow when one already runs the Action, when the AI routes use a model server"},
+   {"line": 64, "names": ["init"], "quote": "`init --no-local` for Claude only), or when the docs repository is not on GitHub. It never"},
    {"line": 71, "names": ["init"], "quote": "names; `init` writes the release it is itself (`docnevis/docnevis@v0.1.2`)."},
    {"line": 73, "names": ["init"], "quote": "New releases come to you as pull requests. With this in `.github/dependabot.yml` (`init` adds"},
    {"line": 86, "names": ["doctor"], "quote": "`docnevis doctor` notes a repository without such an entry, and a workflow on an older release"},
@@ -767,16 +764,15 @@
    {"line": 101, "names": ["run"], "quote": "| `args` | | More options for `docnevis run`, such as `--scratch` or `--batch` |"},
    {"line": 219, "names": ["estimate"], "quote": "- **The first run from scratch** reads everything once. `docnevis estimate` shows its calls,"}
   ]},
-  {"doc": "docs/github-action.md", "type": "cli_option", "key": "b03aeab28a8bcdc8", "lines": [
+  {"doc": "docs/github-action.md", "type": "cli_option", "key": "29629e3fd472fd2f", "lines": [
    {"line": 13, "names": ["--no-workflow"], "quote": "`docnevis init` adds this workflow as `.github/workflows/docs.yml` (`--no-workflow` skips it):"},
-   {"line": 64, "names": ["--claude"], "quote": "`init --claude` for Claude only), or when the docs repository is not on GitHub. It never"},
+   {"line": 64, "names": ["--no-local"], "quote": "`init --no-local` for Claude only), or when the docs repository is not on GitHub. It never"},
    {"line": 101, "names": ["--batch", "--scratch"], "quote": "| `args` | | More options for `docnevis run`, such as `--scratch` or `--batch` |"},
-   {"line": 220, "names": ["--batch"], "quote": "on a big repository, `args: --batch` halves the price."}
+   {"line": 219, "names": ["--batch"], "quote": "- **The first run from scratch** reads everything once. `docnevis estimate` shows its calls, cost and time before you run it; on a big repository, `args: --batch` halves the price."}
   ]},
-  {"doc": "docs/github-action.md", "type": "config_setting", "key": "f0c2ac7f4c4c5689", "lines": [
+  {"doc": "docs/github-action.md", "type": "config_setting", "key": "11b5d9791f571bb6", "lines": [
    {"line": 107, "names": ["api_key_env"], "quote": "(`ANTHROPIC_API_KEY`, or the variable a provider's `api_key_env` names)."},
-   {"line": 134, "names": ["delivery.labels"], "quote": "It carries the labels in [`delivery.labels`](configuration.md#delivery)."},
-   {"line": 189, "names": ["in"], "quote": "such as the code repository's README, is mapped with `in: code` and is checked and fixed in"},
+   {"line": 134, "names": ["delivery.labels"], "quote": "end. It carries the labels in [`delivery.labels`](configuration.md#delivery)."},
    {"line": 193, "names": ["docs"], "quote": "docs:"},
    {"line": 194, "names": ["repo"], "quote": "repo: github.com/my-org/my-docs"},
    {"line": 195, "names": ["mappings"], "quote": "mappings:"},
@@ -788,7 +784,7 @@
    {"line": 205, "names": ["code.branch"], "quote": "targeting [`code.branch`](configuration.md#code)."},
    {"line": 223, "names": ["llm.budget.max_usd_per_run"], "quote": "`llm.budget.max_usd_per_run` (default $2.00) stops a run before it spends more: the"}
   ]},
-  {"doc": "docs/github-action.md", "type": "env_var", "key": "1e198e52a9bdc34d", "lines": [
+  {"doc": "docs/github-action.md", "type": "env_var", "key": "803bae00f8627ba1", "lines": [
    {"line": 108, "names": ["DOCNEVIS_PROVIDER_<NAME>_<SETTING>"], "quote": "`DOCNEVIS_PROVIDER_<NAME>_<SETTING>` variables in the step's env change a provider for CI only."}
   ]},
   {"doc": "docs/how-it-works.md", "type": "cli_command", "key": "00677288c964c10c", "lines": [
