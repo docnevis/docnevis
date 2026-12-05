@@ -10,12 +10,12 @@ Linux and macOS (x86_64 and Arm) and Windows, with Python and everything it uses
 
 ```bash
 # Linux and macOS
-curl -LsSf https://github.com/docnevis/docnevis/releases/latest/download/install.sh | sh
+curl -LsSf https://docnevis.dev/install.sh | sh
 ```
 
 ```powershell
 # Windows (PowerShell)
-powershell -ExecutionPolicy ByPass -c "irm https://github.com/docnevis/docnevis/releases/latest/download/install.ps1 | iex"
+powershell -ExecutionPolicy ByPass -c "irm https://docnevis.dev/install.ps1 | iex"
 ```
 
 The script picks the program for your system, checks it against the release's published
@@ -24,7 +24,8 @@ your PATH). `DOCNEVIS_VERSION=0.1.0` installs a given release and `DOCNEVIS_INST
 folder. Run the line again to update. The program is 36 to 53 MB; its first run unpacks it
 (a few seconds, 120 to 180 MB in your user data folder). To uninstall, run
 `docnevis self remove` and `docnevis self cache dist --remove`, then delete the program. You can also download the program from the
-[releases page](https://github.com/docnevis/docnevis/releases) yourself.
+[releases page](https://github.com/docnevis/docnevis/releases) yourself; `docnevis.dev/install.sh`
+and `install.ps1` are short addresses of the scripts attached to the newest release.
 
 **With Python tools.** DocNevis needs Python 3.12 to 3.15. Install it as a command with
 [uv](https://docs.astral.sh/uv/) (0.13.4 or newer, which brings Python too) or

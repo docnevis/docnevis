@@ -41,10 +41,10 @@ table on purpose and records why, instead of documenting it twice.
 Install it with one line; it needs nothing else (no Python):
 
 ```bash
-curl -LsSf https://github.com/docnevis/docnevis/releases/latest/download/install.sh | sh
+curl -LsSf https://docnevis.dev/install.sh | sh
 ```
 
-On Windows (PowerShell): `irm https://github.com/docnevis/docnevis/releases/latest/download/install.ps1 | iex`. With Python tools:
+On Windows (PowerShell): `irm https://docnevis.dev/install.ps1 | iex`. With Python tools:
 `uv tool install docnevis` or `pipx install docnevis`.
 
 ```bash

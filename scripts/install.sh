@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs DocNevis as one program, on Linux and macOS, with nothing else to install:
 #
-#   curl -LsSf https://github.com/docnevis/docnevis/releases/latest/download/install.sh | sh
+#   curl -LsSf https://docnevis.dev/install.sh | sh
 #
 # DOCNEVIS_VERSION=0.1.0 picks a release (default: the latest); DOCNEVIS_INSTALL_DIR the folder
 # (default: ~/.local/bin). Running it again updates DocNevis.

@@ -1,6 +1,6 @@
 # Installs DocNevis as one program, on Windows, with nothing else to install:
 #
-#   powershell -ExecutionPolicy ByPass -c "irm https://github.com/docnevis/docnevis/releases/latest/download/install.ps1 | iex"
+#   powershell -ExecutionPolicy ByPass -c "irm https://docnevis.dev/install.ps1 | iex"
 #
 # $env:DOCNEVIS_VERSION = "0.1.0" picks a release (default: the latest);
 # $env:DOCNEVIS_INSTALL_DIR the folder (default: %LOCALAPPDATA%\Programs\docnevis).
