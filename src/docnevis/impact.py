@@ -669,6 +669,7 @@ def _block_findings(
     change: _Change,
     in_code: Callable[[str, str], bool] | None,
     lines: list[str],
+    others: set[str] | frozenset[str] = frozenset(),
 ) -> tuple[list[Finding], dict[tuple[str, str], Fact], bool]:
     """The findings of one block for one kind (changed items, names the code does not have,
     an incomplete list), the items it names, and whether it was judged as a list (complete or
@@ -694,6 +695,8 @@ def _block_findings(
             f.package and identity(f.package) == identity(claim.name) for f in known
         ):
             continue  # the parent of items (`recipes` of `recipes learn`), not an item
+        if fact is None and identity(claim.name) in others:
+            continue  # an item of another kind this doc is checked for
         gone = (fact_type, normalize_name(claim.name)) in change.removed
         if fact is None and in_code is not None and not gone and in_code(fact_type, claim.name):
             # The code has it, just not as an item of this kind; or the reading missed it
@@ -897,6 +900,14 @@ def analyze(
         if doc not in doc_lines:
             continue
         known = facts.of_type(fact_type)
+        # Items of the other kinds this doc is checked for: `DOCNEVIS_VERSION`, a variable of
+        # the install script, is not a missing environment variable of the program.
+        others = {
+            identity(f.name)
+            for in_doc, other in _mapped_pairs(config)
+            if in_doc == doc and other != fact_type
+            for f in facts.of_type(other)
+        }
         blocks = split_blocks(doc_lines[doc], doc_format(doc))
         by_block: dict[Block, list[Claim]] = defaultdict(list)
         for claim in claims.for_doc(doc, fact_type):
@@ -909,7 +920,7 @@ def analyze(
         parts: list[tuple[Block, dict[tuple[str, str], Fact]]] = []
         for block, block_claims in sorted(by_block.items(), key=lambda kv: kv[0].first):
             found, matched, is_list = _block_findings(
-                doc, fact_type, block, block_claims, known, change, in_code, doc_lines[doc]
+                doc, fact_type, block, block_claims, known, change, in_code, doc_lines[doc], others
             )
             findings += found
             mentioned[fact_type].update(matched)

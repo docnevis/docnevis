@@ -1388,3 +1388,26 @@ def test_a_group_list_finding_says_plainly_what_the_items_share() -> None:
     )
     finding.names = ["USE_EMOJI"]
     assert describe(finding).endswith("leaves out `USE_EMOJI`, which also has kind `settable`.")
+
+
+def test_an_item_of_another_kind_the_doc_is_checked_for_is_not_missing() -> None:
+    # DocNevis's getting-started page is checked for the program's environment variables and
+    # for the install scripts' ones: `DOCNEVIS_DOWNLOAD_URL`, read as an `env` mention, was
+    # "not in the code".
+    config = Config(
+        llm=default_llm(),
+        fact_types={
+            "env": FactType(describe="program env vars", fields=["name"], look_in=["a.py"]),
+            "install": FactType(describe="installer vars", fields=["name"], look_in=["i.sh"]),
+        },
+        mappings=[Mapping(docs="docs/a.md", facts=["env", "install"])],
+    )
+    facts = FactSet()
+    facts.add(Fact("env", "DOCNEVIS_DEBUG", {"name": "DOCNEVIS_DEBUG"}))
+    facts.add(Fact("install", "DOCNEVIS_DOWNLOAD_URL", {"name": "DOCNEVIS_DOWNLOAD_URL"}))
+    line = "Set `DOCNEVIS_DOWNLOAD_URL` for a mirror, or `NO_SUCH_VAR`."
+    claims = ClaimSet()
+    for name in ("DOCNEVIS_DOWNLOAD_URL", "NO_SUCH_VAR"):
+        claims.add(Claim("docs/a.md", "env", 1, name, line))
+    findings = analyze(config, facts, claims, {"docs/a.md": [line]})
+    assert [f.names for f in findings if f.kind == "unknown"] == [["NO_SUCH_VAR"]]

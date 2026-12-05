@@ -76,3 +76,13 @@ def test_a_path_the_ignore_rules_cover_counts_as_there(tmp_path: Path) -> None:
     assert path_findings(doc, index) == []
     gone = {"docs/c.rst": ["See ``testdata/other/list.txt``."]}
     assert [f.names for f in path_findings(gone, index)] == [["testdata/other/list.txt"]]
+
+
+def test_docnevis_own_files_exist_wherever_the_docs_name_them() -> None:
+    # DocNevis's docs (and a user's) describe `.docnevis/layout.json` and the saved facts in
+    # `.docnevis/cache/` whether or not the repository has them right now; a misspelled one is
+    # still flagged.
+    index = PathIndex(NOW, [], {})
+    for path in (".docnevis/layout.json", ".docnevis/decisions.json", ".docnevis/cache/facts.json"):
+        assert index.exists(path), path
+    assert not index.exists(".docnevis/recipe.yml")
