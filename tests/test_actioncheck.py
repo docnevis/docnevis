@@ -7,6 +7,7 @@ from typing import Any
 
 import yaml
 
+from docnevis import __version__
 from docnevis.actioncheck import (
     ACTION_INPUTS,
     INPUT_VALUES,
@@ -37,7 +38,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: docnevis/docnevis@v1
+      - uses: docnevis/docnevis@v{version}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:
@@ -46,9 +47,16 @@ jobs:
 """
 
 
-def _repo(tmp_path: Path, workflow: str, llm: Any = None) -> Path:
+DEPENDABOT = "version: 2\nupdates:\n  - package-ecosystem: github-actions\n    directory: /\n"
+
+
+def _repo(tmp_path: Path, workflow: str, llm: Any = None, dependabot: bool = True) -> Path:
     (tmp_path / ".github" / "workflows").mkdir(parents=True)
-    (tmp_path / ".github" / "workflows" / "docs.yml").write_text(workflow)
+    (tmp_path / ".github" / "workflows" / "docs.yml").write_text(
+        workflow.replace("{version}", __version__)
+    )
+    if dependabot:
+        (tmp_path / ".github" / "dependabot.yml").write_text(DEPENDABOT)
     config = Config(llm=llm or default_llm(local=False))
     (tmp_path / ".docnevis.yml").write_text(dump_config(config))
     return tmp_path
@@ -75,8 +83,16 @@ def test_a_good_workflow_has_no_problem(tmp_path: Path) -> None:
 
 
 def test_the_main_branch_is_noted_as_unreleased(tmp_path: Path) -> None:
-    checks = _checks(_repo(tmp_path, GOOD.replace("docnevis@v1", "docnevis@main")))
+    checks = _checks(_repo(tmp_path, GOOD.replace("docnevis@v{version}", "docnevis@main")))
     assert [level for level, t in checks if "before it is released" in t] == ["note"]
+
+
+def test_an_older_release_and_no_dependabot_are_noted(tmp_path: Path) -> None:
+    older = GOOD.replace("docnevis@v{version}", "docnevis@v0.0.1")
+    checks = _checks(_repo(tmp_path, older, dependabot=False))
+    notes = [t for level, t in checks if level == "note"]
+    assert any("older release than this DocNevis" in t for t in notes)
+    assert any("No Dependabot entry for GitHub Actions" in t for t in notes)
 
 
 def test_a_broken_workflow_says_what_to_fix(tmp_path: Path) -> None:

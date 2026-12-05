@@ -17,6 +17,7 @@ from typing import Any, Literal
 
 import yaml
 
+from docnevis import __version__
 from docnevis.config import Config, ConfigError, load_config
 from docnevis.llm.local import is_local_url
 from docnevis.llm.plugins import plugin
@@ -36,6 +37,9 @@ ACTION_INPUTS = {
 }
 INPUT_VALUES = {"mode": {"report", "pr"}, "fail-on": {"never", "any"}}
 ACTION = "docnevis/docnevis"
+# The release tag a workflow should use: the version of this DocNevis (`init` writes it).
+ACTION_REF = f"{ACTION}@v{__version__}"
+DEPENDABOT_FILES = (".github/dependabot.yml", ".github/dependabot.yaml")
 _EXPR = re.compile(r"\$\{\{.*?\}\}", re.S)
 _SECRET = re.compile(r"\bsecrets\.([A-Za-z_][A-Za-z0-9_]*)")
 
@@ -139,22 +143,74 @@ def _may_be(value: str | None, wanted: str, default: str) -> bool:
     return f"'{wanted}'" in value or f'"{wanted}"' in value
 
 
+def _release(ref: str) -> tuple[int, ...] | None:
+    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", ref)
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def _older(ref: str, version: str) -> bool:
+    """Whether a release tag (`v0.1.0`) is older than this DocNevis's version."""
+    pinned, current = _release(ref), _release(version)
+    return pinned is not None and current is not None and pinned < current
+
+
+def dependabot_covers_actions(repo: Path) -> bool | None:
+    """Whether Dependabot updates the repository's GitHub Actions (None: no Dependabot file)."""
+    for name in DEPENDABOT_FILES:
+        path = repo / name
+        if path.is_file():
+            try:
+                data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            except yaml.YAMLError:
+                return False
+            updates = data.get("updates") if isinstance(data, dict) else None
+            return any(
+                isinstance(u, dict) and u.get("package-ecosystem") == "github-actions"
+                for u in updates or []
+            )
+    return None
+
+
+def check_dependabot(repo: Path) -> list[Check]:
+    """A workflow pins a DocNevis release; Dependabot proposes the next ones as pull requests."""
+    if dependabot_covers_actions(repo):
+        return [Check("ok", "Dependabot proposes new releases of the Actions this repo uses")]
+    return [
+        Check(
+            "note",
+            "No Dependabot entry for GitHub Actions: new DocNevis releases will not reach this "
+            "workflow by themselves. Add `package-ecosystem: github-actions` to "
+            "`.github/dependabot.yml` (`docnevis init` adds it to a repository without one).",
+        )
+    ]
+
+
 def check_workflow(wf: Workflow, repo: Path, config_path: Path | None) -> list[Check]:
     """Checks of one workflow that need nothing but its file and the config."""
     out: list[Check] = []
     step = wf.action_step
     uses = str(step.get("uses"))
     out.append(Check("ok", f"{wf.path} (job `{wf.job}`) uses {uses}"))
-    if "@" not in uses:
-        out.append(Check("problem", f"`uses: {uses}` needs a version, e.g. `{ACTION}@v1`."))
-    elif uses.rsplit("@", 1)[1] in ("main", "master"):
+    ref = uses.rsplit("@", 1)[1] if "@" in uses else ""
+    if not ref:
+        out.append(Check("problem", f"`uses: {uses}` needs a version, e.g. `{ACTION_REF}`."))
+    elif ref in ("main", "master"):
         out.append(
             Check(
                 "note",
                 f"`{uses}` runs DocNevis's newest code, before it is released; "
-                f"`{ACTION}@v1` follows the releases.",
+                f"`{ACTION_REF}` is a release.",
             )
         )
+    elif _older(ref, __version__):
+        out.append(
+            Check(
+                "note",
+                f"`{uses}` is an older release than this DocNevis ({__version__}); "
+                f"`{ACTION_REF}` is the newest you have.",
+            )
+        )
+    out.extend(check_dependabot(repo))
     inputs = wf.inputs
     for key in sorted(set(inputs) - ACTION_INPUTS):
         out.append(

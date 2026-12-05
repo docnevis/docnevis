@@ -417,8 +417,8 @@ def test_init_asks_before_writing(sample_repo: Path, monkeypatch: Any) -> None:
     assert result.exit_code == 0, result.output
     assert "Leave any out?" in result.output
     assert (
-        "Write .docnevis.yml, add .github/workflows/docs.yml, mark 1 section(s) in 1 doc(s), "
-        "save the layout of 1 new page(s)?" in result.output
+        "Write .docnevis.yml, add .github/workflows/docs.yml, add .github/dependabot.yml, mark 1 "
+        "section(s) in 1 doc(s), save the layout of 1 new page(s)?" in result.output
     )
     assert (
         "docnevis:begin id=components-k8s-resource"
@@ -449,7 +449,10 @@ def test_init_leaves_out_what_the_person_names(sample_repo: Path, monkeypatch: A
     assert result.exit_code == 0, result.output
     assert "Numbers from 1 to 1" in result.output
     # No section left, no page planned.
-    assert "Write .docnevis.yml, add .github/workflows/docs.yml?" in result.output
+    assert (
+        "Write .docnevis.yml, add .github/workflows/docs.yml, add .github/dependabot.yml?"
+        in result.output
+    )
     assert "Nothing written." in result.output
     assert not (sample_repo / ".docnevis.yml").exists()
     assert not (sample_repo / ".github").exists()

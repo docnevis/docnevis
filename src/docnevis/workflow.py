@@ -6,16 +6,30 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath, PurePosixPath
 
-from docnevis.actioncheck import ACTION, find_workflows
+from docnevis.actioncheck import (
+    ACTION_REF,
+    DEPENDABOT_FILES,
+    dependabot_covers_actions,
+    find_workflows,
+)
 from docnevis.config import Config
 from docnevis.llm.plugins import plugin
 from docnevis.repo import GitError, _git
 
 # A path inside the repository: written with / on every system.
 WORKFLOW_FILE = PurePosixPath(".github") / "workflows" / "docs.yml"
-# The Action's version the workflow uses: `v1` moves to each release that keeps its inputs
-# working (docs/github-action.md, "Versions").
-ACTION_REF = f"{ACTION}@v1"
+DEPENDABOT_FILE = PurePosixPath(DEPENDABOT_FILES[0])
+# Dependabot proposes each new DocNevis release as a small pull request on the workflow.
+DEPENDABOT = """\
+# Added by `docnevis init`: a pull request when an Action this repository uses (such as
+# DocNevis) has a new release.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+"""
 
 
 @dataclass
@@ -26,6 +40,10 @@ class WorkflowPlan:
     skipped: str = ""
     # What the person still sets up on GitHub, for the closing message.
     secrets: list[str] = field(default_factory=list)
+    # `.github/dependabot.yml` to add (the repository has none), so new releases come as PRs.
+    dependabot: str = ""
+    # When the repository has a Dependabot file without GitHub Actions in it.
+    dependabot_note: str = ""
 
 
 def default_branch(repo: Path) -> str:
@@ -161,7 +179,16 @@ jobs:
 {docs}          mode: ${{{{ github.event_name == 'push' && 'pr' || 'report' }}}}
           fail-on: ${{{{ github.event_name == 'push' && 'never' || 'any' }}}}
 """
-    return WorkflowPlan(text=text, path=path, secrets=secrets)
+    plan = WorkflowPlan(text=text, path=path, secrets=secrets)
+    covered = dependabot_covers_actions(repo)
+    if covered is None:
+        plan.dependabot = DEPENDABOT
+    elif not covered:
+        plan.dependabot_note = (
+            "Your Dependabot file has no `package-ecosystem: github-actions` entry: add one, so "
+            "new DocNevis releases come as pull requests."
+        )
+    return plan
 
 
 def github_slug(url: str | None) -> str | None:

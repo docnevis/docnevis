@@ -130,7 +130,13 @@ from docnevis.report import STOPPED_HELP, describe, stopped_markdown, to_json, t
 from docnevis.review import Ask, review_pages, review_proposal, review_sections
 from docnevis.state import STATE_FILE, SyncState, code_repo_id
 from docnevis.textfile import write_text
-from docnevis.workflow import WORKFLOW_FILE, WorkflowPlan, github_slug, plan_workflow
+from docnevis.workflow import (
+    DEPENDABOT_FILE,
+    WORKFLOW_FILE,
+    WorkflowPlan,
+    github_slug,
+    plan_workflow,
+)
 from docnevis.write.apply import (
     Changes,
     SourceLink,
@@ -440,6 +446,8 @@ def init(
             typer.echo(text)
             if flow.text:
                 typer.echo(f"# --- {flow.path} ---\n{flow.text}")
+            if flow.dependabot:
+                typer.echo(f"# --- {DEPENDABOT_FILE} ---\n{flow.dependabot}")
             if sections.sections or pages:
                 out.print("[dim]--dry-run: no doc markers or layout written.[/dim]")
             return
@@ -450,6 +458,8 @@ def init(
             _write_file(docs_inv.root / LAYOUT_FILE, layout_json(pages))
         if flow.text:
             _write_file(repo / flow.path, flow.text)
+        if flow.dependabot:
+            _write_file(repo / DEPENDABOT_FILE, flow.dependabot)
     except (ValueError, LLMError, ConfigError, GitError, FileExistsError) as e:
         raise _fail(str(e)) from e
     _init_next_steps(target, flow, sections, pages)
@@ -535,6 +545,8 @@ def _init_confirm(
     what = [f"write {target.name}"]
     if flow.text:
         what.append(f"add {flow.path}")
+    if flow.dependabot:
+        what.append(f"add {DEPENDABOT_FILE}")
     if sections.sections:
         count = len({s.doc for s in sections.sections})
         what.append(f"mark {len(sections.sections)} section(s) in {count} doc(s)")
@@ -556,6 +568,13 @@ def _init_next_steps(
             "Actions > General), so pushes can open docs PRs"
         )
         out.print("  - then `docnevis doctor` checks the workflow, the settings and the secrets")
+    if flow.dependabot:
+        out.print(
+            f"Added {esc(DEPENDABOT_FILE)}: Dependabot opens a pull request when a new DocNevis "
+            "release (or of another Action you use) comes out."
+        )
+    if flow.dependabot_note:
+        out.print(esc(flow.dependabot_note))
     if sections.sections:
         docs_marked = sorted({s.doc for s in sections.sections})
         out.print(

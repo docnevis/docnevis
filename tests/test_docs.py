@@ -80,3 +80,13 @@ def test_every_action_input_is_in_the_action_reference() -> None:
     names = [*action["inputs"], *action.get("outputs", {})]
     missing = [n for n in names if f"`{n}`" not in text]
     assert missing == [], f"docs/github-action.md does not name: {missing}"
+
+
+def test_the_action_examples_name_this_release() -> None:
+    # A release has one tag, vX.Y.Z; the workflow examples must name it (the release steps say
+    # to update them, and this catches a forgotten one).
+    from docnevis import __version__
+
+    text = (DOCS / "github-action.md").read_text()
+    refs = set(re.findall(r"docnevis/docnevis@(v[\w.]+)", text))
+    assert refs == {f"v{__version__}"}
