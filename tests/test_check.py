@@ -1365,3 +1365,26 @@ def test_the_parent_of_items_is_not_an_item() -> None:
     unread: dict[tuple[str, str], list[str]] = {}
     findings = analyze(config, facts, claims, {"docs/a.md": doc}, None, lambda _t, _n: True, unread)
     assert [f.kind for f in findings if f.doc] == [] and unread == {}
+
+
+def test_a_group_list_finding_says_plainly_what_the_items_share() -> None:
+    # The README quotes this message (pipx's environment variables page); it read "leaves out
+    # `PIPX_OUTPUT` (new), `USE_EMOJI`, which also has it".
+    finding = Finding(
+        "incomplete",
+        "env_var",
+        ["PIPX_OUTPUT", "USE_EMOJI"],
+        "docs/environment-variables.md",
+        22,
+        70,
+        "table",
+        listed=[f"V{i}" for i in range(17)],
+        new=["PIPX_OUTPUT"],
+        group="kind: settable",
+    )
+    assert describe(finding) == (
+        "This table names 17 `env_var` items with kind `settable` but leaves out "
+        "`PIPX_OUTPUT` (new) and `USE_EMOJI`, which also have kind `settable`."
+    )
+    finding.names = ["USE_EMOJI"]
+    assert describe(finding).endswith("leaves out `USE_EMOJI`, which also has kind `settable`.")

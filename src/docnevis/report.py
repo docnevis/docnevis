@@ -27,7 +27,8 @@ def _and(words: list[str]) -> str:
 
 
 def _names(names: list[str], new: list[str]) -> str:
-    return ", ".join(f"`{n}`" + (" (new)" if n in new else "") for n in names)
+    shown = [f"`{n}`" + (" (new)" if n in new else "") for n in names]
+    return ", ".join(shown[:-1]) + " and " + shown[-1] if len(shown) > 1 else "".join(shown)
 
 
 def describe(f: Finding) -> str:
@@ -45,7 +46,8 @@ def describe(f: Finding) -> str:
             field, _, value = f.group.partition(": ")
             return (
                 f"This {where} names {len(f.listed)} {t} items with {field} `{value}` but "
-                f"leaves out {_names(f.names, f.new)}, which also has it{hint}."
+                f"leaves out {_names(f.names, f.new)}, which also "
+                f"{'has' if len(f.names) == 1 else 'have'} {field} `{value}`{hint}."
             )
         return (
             f"This {where} names {len(f.listed)} {t} items but leaves out "
