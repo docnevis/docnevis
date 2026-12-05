@@ -21,10 +21,12 @@ powershell -ExecutionPolicy ByPass -c "irm https://docnevis.dev/install.ps1 | ie
 The script picks the program for your system, checks it against the release's published
 checksums, and puts it in `~/.local/bin` (Windows: `%LOCALAPPDATA%\Programs\docnevis`, added to
 your PATH). `DOCNEVIS_VERSION=0.1.0` installs a given release and `DOCNEVIS_INSTALL_DIR` another
-folder. Run the line again to update. The program is 36 to 53 MB; its first run unpacks it
-(a few seconds, 120 to 180 MB in your user data folder). To uninstall, run
-`docnevis self remove` and `docnevis self cache dist --remove`, then delete the program. You can also download the program from the
-[releases page](https://github.com/docnevis/docnevis/releases) yourself; `docnevis.dev/install.sh`
+folder. Run the line again to update.
+
+The program is 36 to 53 MB; its first run unpacks it (a few seconds, 120 to 180 MB in your user
+data folder). To uninstall, run `docnevis self remove` and `docnevis self cache dist --remove`,
+then delete the program. You can also download the program from the
+[releases page](https://github.com/docnevis/docnevis/releases) yourself: `docnevis.dev/install.sh`
 and `install.ps1` are short addresses of the scripts attached to the newest release.
 
 **With Python tools.** DocNevis needs Python 3.12 to 3.15. Install it as a command with
@@ -46,7 +48,7 @@ To run it from a checkout instead (to try unreleased changes, or to work on DocN
 - **Claude (recommended):** set an API key from the [Claude Console](https://console.anthropic.com).
 
   ```bash
-  export ANTHROPIC_API_KEY=sk-ant-...
+  export ANTHROPIC_API_KEY=sk-ant-...       # Windows PowerShell: $env:ANTHROPIC_API_KEY = "sk-ant-..."
   ```
 
 - **Local models (free, private):** run [Ollama](https://ollama.com) and pull the models.
@@ -118,7 +120,8 @@ Kinds that no doc covers yet get pages with `docnevis generate path/to/repo --wr
 
 ## 7. Turn on the GitHub workflow
 
-Commit what DocNevis wrote, and give the workflow its key:
+Commit what DocNevis wrote (the saved AI answers in `.docnevis/cache/` stay out of git by
+themselves), and give the workflow its key:
 
 ```bash
 cd path/to/repo

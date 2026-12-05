@@ -14,16 +14,17 @@ change made outdated, and opens a pull request that fixes them. A person reviews
   writes must exist in the code.
 - **Writes docs for AI agents too:** `AGENTS.md`, `llms.txt` and a context card per module,
   from the same facts.
-- **Any language, any model.** No parsers to maintain per language. Claude, or free local
-  models through Ollama for private code.
+- **Any language, any model.** No parsers to maintain per language. Claude, any
+  OpenAI-compatible server, or free local models through Ollama for private code.
 
 ## Example
 
 In a copy of [pipx](https://github.com/pypa/pipx) that DocNevis looks after, a pull request
 adds a `PIPX_OUTPUT` environment variable and touches no docs. DocNevis comments on it:
 
-> **pipx's environment variables page** (lines 22-70): This table names 17 `env_var`
-> items with kind `settable` but leaves out `PIPX_OUTPUT` (new), `USE_EMOJI`, which also has it.
+> **pipx's environment variables page** (lines 22-70): This table names 17 `env_var` items
+> with kind `settable` but leaves out `PIPX_OUTPUT` (new) and `USE_EMOJI`, which also have
+> kind `settable`.
 
 After the merge, it opens a docs pull request with the missing row, its source in the code,
 and why:
@@ -55,9 +56,11 @@ docnevis check path/to/repo              # report outdated docs
 docnevis run path/to/repo --mode write   # fix them; review with git diff
 ```
 
-Then commit `.docnevis.yml`, `.docnevis/` and the workflow `init` added, and run
-`gh secret set ANTHROPIC_API_KEY`. From then on every pull request is checked and every merge
-gets a docs pull request. The full walkthrough is in [Getting started](docs/getting-started.md).
+Then commit `.docnevis.yml`, `.docnevis/` and the workflow `init` added, run
+`gh secret set ANTHROPIC_API_KEY`, and turn on "Allow GitHub Actions to create and approve pull
+requests" in the repository's Actions settings. From then on every pull request is checked and
+every merge gets a docs pull request. The full walkthrough is in
+[Getting started](docs/getting-started.md).
 
 ## Documentation
 
@@ -74,7 +77,7 @@ gets a docs pull request. The full walkthrough is in [Getting started](docs/gett
 | [AI providers](docs/providers.md) | Claude and local models, cost limits, privacy, secrets |
 | [Comparison](docs/comparison.md) | Against asking an AI assistant by hand, and similar tools |
 | [Troubleshooting](docs/troubleshooting.md) and [FAQ](docs/faq.md) | Common problems and questions |
-| [Development](docs/development.md) | Tests, benchmarks, roadmap |
+| [Development](docs/development.md) | Tests, benchmarks, releases, roadmap |
 
 ## Status
 

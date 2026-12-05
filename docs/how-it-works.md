@@ -46,13 +46,11 @@ without AI: free, instant and the same every time.
   not give is "none", "n/a" or empty, never filled with a guess.
 - **Names as users write them.** A rule can build a name from parts (Express's
   `app.get("/books")` is the route `GET /books`, with `name_format: "{method|upper} {path}"`)
-  or write it as typed (clap's `ShowStats` is the subcommand `show-stats`, with
-  `"{name|kebab}"`); other fields are built the same way (`field_formats`: a subcommand's
-  parent and name, written apart as `@recipes_app.command("learn")`, are `recipes learn`).
-  A rule's names must read like the AI's (only case, dashes and underscores, and how
-  many spaces, may differ). File paths in values are written from the repository root (a
-  re-export's `./task.js` becomes the file's path from the repository root), so a column
-  never mixes two styles.
+  or write it as users type it (clap's `ShowStats` is the subcommand `show-stats`, with
+  `"{name|kebab}"`), and other fields the same way (`field_formats`). A rule's names must read
+  like the AI's: only case, dashes, underscores and spacing may differ.
+- **Paths in values** are written from the repository root (a re-export's `./task.js` becomes
+  `src/task.js`), so a column never mixes two styles.
 - **Files that add nothing** (a module whose names an index file re-exports) are recorded, so
   they are not sent to AI either. A module re-exported whole (`export * from "./types.js"`)
   gives its names, each proved by its own `export` line.

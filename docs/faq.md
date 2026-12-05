@@ -45,7 +45,9 @@ No for the command line: `check`, `run --mode write` and the rest work in any gi
 or none. Yes for the Action and the docs pull requests; GitLab and Bitbucket are planned.
 
 **Does my project need Python?**
-No. The Action installs DocNevis by itself; on your machine, `uv` brings the Python it needs.
+No. The Action installs DocNevis by itself, and the single program from the install script has
+Python inside. Only `uv tool install` and `pipx install` use a Python on your machine (`uv`
+brings one).
 
 **Can the docs live in another repository?**
 Yes, with a README next to the code checked too. See

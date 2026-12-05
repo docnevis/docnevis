@@ -301,8 +301,7 @@ See [Docs for AI agents](ai-docs.md).
 | File | What it is | Where it lives |
 |---|---|---|
 | `.docnevis/recipes.yml` | Search rules written by AI and verified | code repository (commit it) |
-| `.docnevis/facts.json` | The last facts `read` saved, to look at | code repository (no need to commit it) |
-| `.docnevis/cache/` | Saved AI answers | local (git-ignored) |
+| `.docnevis/cache/` | Saved AI answers, and the facts `read` saves to look at | local: DocNevis puts a `.gitignore` in it, so git ignores it without setup |
 | `.docnevis/state.json` | The code commit the docs were last synced with | docs repository |
 | `.docnevis/decisions.json` | Parts reviewed as "no change needed", with the reason | docs repository |
 | `.docnevis/readings.json` | What the AI read from each version of the code and docs, so every machine reads the same | docs repository |

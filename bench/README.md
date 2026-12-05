@@ -21,7 +21,8 @@ itself.
 ## What it reads
 
 `repos.yml` lists each repository at a fixed commit: the four samples (C, JavaScript, Python,
-Go) and opg-ewbi-operator at the merge of PR #81. Each repository's own `.docnevis.yml` says
+Go), each at its tagged snapshot `bench-2026-11-13`, and opg-ewbi-operator at the merge of
+PR #81. Each repository's own `.docnevis.yml` says
 what kinds of items to read; the operator has none, so `configs/` holds its kinds and
 recipes.
 

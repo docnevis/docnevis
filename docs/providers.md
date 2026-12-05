@@ -45,7 +45,7 @@ Requests to one provider go out side by side: up to 4 at once for the Anthropic 
 time for a model server (a local model answers one request at a time). A provider's `parallel`
 setting changes that; raise it for a server that serves several requests, such as vLLM.
 Answers are used in the order of the requests, so the results are the same as one by one. On a
-Kubernetes operator (84 calls), a full reading took 4.6 minutes instead of about 11.
+Kubernetes operator (84 calls), a full reading took 4.6 minutes instead of about 10.
 
 **Batch mode** (`--batch` on `run`, `check`, `read`, `ai-docs` and `estimate`, or
 `llm.batch: true`) sends the steps that run side by side to the Anthropic Batch API: half price,

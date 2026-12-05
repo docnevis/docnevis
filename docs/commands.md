@@ -19,6 +19,7 @@ prints the version.
 | [`read`](#read) | Reads the code into facts |
 | [`diff`](#diff) | Compares two saved facts files |
 | [`recipes`](#recipes) | Learns, checks and lists the search rules that read code without AI |
+| [`self`](#self) | Removes or reinstalls the single program's unpacked files (only in the single program) |
 
 **Exit codes:** `0` done; `1` findings with `--fail-on any`, a check that found sections out
 of date, or a problem `doctor` found; `2` a wrong option; `3` the run stopped at its cost or
@@ -213,7 +214,7 @@ what DocNevis sees.
 | Option | What it does |
 |---|---|
 | `--from <commit>` | Also show what changed since this commit |
-| `--out <file>` | Where to save the facts |
+| `--out <file>` | Where to save the facts (default: `.docnevis/cache/facts.json`, which git ignores) |
 | `--verbose` | List every rejected fact |
 | `--batch` | Send the big steps as batches |
 
@@ -242,3 +243,16 @@ docnevis recipes list path/to/repo      # show them
 | `learn` | `--type <kind>` | Only this kind (repeatable) |
 | `learn` | `--attempts <n>` | Tries per kind (default 3) |
 | `check` | `--type <kind>` | Only this kind (repeatable); exits `1` when a rule disagrees |
+
+## self
+
+Only in the single program from the install script or the releases page (with `uv` or
+`pipx`, those tools install and remove DocNevis instead):
+
+```bash
+docnevis self remove                # delete the files the first run unpacked
+docnevis self cache dist --remove   # delete the packed copy kept next to them
+docnevis self restore               # unpack again (after a broken or interrupted first run)
+```
+
+Running the install script again updates the program and frees the older version's files.

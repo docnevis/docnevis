@@ -1,5 +1,7 @@
 # Development
 
+How to work on DocNevis itself: the checks to run, how it is tested, and how a release is made.
+[CONTRIBUTING.md](../CONTRIBUTING.md) has the setup.
 
 ```bash
 uv run pytest --cov     # tests, with line and branch coverage
@@ -8,7 +10,7 @@ uv run mypy
 ```
 
 CI fails when coverage (lines and branches together) drops below 90% (`fail_under` in
-`pyproject.toml`); it is about 92%. The tests make no AI calls: providers are fakes that
+`pyproject.toml`); it is about 93%. The tests make no AI calls: providers are fakes that
 answer from the request; delivery is tested with real git on temporary repositories and a
 fake `gh`. `tests/test_fuzz.py` throws random and almost-valid Markdown, reST and AsciiDoc at
 the parsers (Hypothesis): they must never crash, and every table DocNevis writes must read
@@ -52,20 +54,26 @@ To release:
    accepts the GitHub Marketplace Developer Agreement (the release form links to it), and
    publishing needs two-factor authentication.
 
-The tag starts `.github/workflows/release.yml`. It checks that the tag matches the version
-and that the changelog has its section, runs the lint, type check and tests, builds the
-packages and checks that they hold only files of the repository, builds the single programs
-(`.github/workflows/binaries.yml`, which runs `scripts/build_binary.py` on Linux x86_64 and Arm,
-macOS Intel and Arm, and Windows, and tries each one: version, help, and a cost estimate of
-this repository, which needs no AI), publishes the packages to PyPI, and creates a GitHub release with the changelog
-section, the programs, their `SHA256SUMS` and the install scripts (`scripts/install.sh`,
-`scripts/install.ps1`). A single program holds a Python build (python-build-standalone) with
-DocNevis and exactly the dependency versions in `uv.lock`, wrapped by
-[PyApp](https://ofek.dev/pyapp/); it installs nothing and needs no network on its first run.
-`gh workflow run binaries.yml` builds and tries the programs without releasing. Publishing uses PyPI's
-[Trusted Publishing](https://docs.pypi.org/trusted-publishers/): PyPI accepts uploads only
-from this workflow in the `pypi` environment, so no PyPI token exists to leak. Packages are
-built and published only by the workflow, never from a laptop.
+The tag starts `.github/workflows/release.yml`, which:
+
+1. checks that the tag matches the version and that the changelog has its section;
+2. runs the lint, type check and tests;
+3. builds the packages and checks that they hold only files of the repository;
+4. builds the single programs (`.github/workflows/binaries.yml`) on Linux x86_64 and Arm, macOS
+   Intel and Arm, and Windows, and tries each one (version, help, and a cost estimate of this
+   repository, which needs no AI);
+5. publishes the packages to PyPI;
+6. creates the GitHub release with the changelog section, the programs, their `SHA256SUMS` and
+   the install scripts (`scripts/install.sh`, `scripts/install.ps1`).
+
+A single program (`scripts/build_binary.py`) holds a Python build (python-build-standalone)
+with DocNevis and exactly the dependency versions in `uv.lock`, wrapped by
+[PyApp](https://ofek.dev/pyapp/): it installs nothing and needs no network on its first run.
+`gh workflow run binaries.yml` builds and tries the programs without releasing.
+
+Publishing uses PyPI's [Trusted Publishing](https://docs.pypi.org/trusted-publishers/): PyPI
+accepts uploads only from this workflow in the `pypi` environment, so no PyPI token exists to
+leak. Packages are built and published only by the workflow, never from a laptop.
 
 ## Roadmap
 
