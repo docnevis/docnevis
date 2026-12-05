@@ -1,0 +1,209 @@
+{
+  "repo": "sample-c",
+  "commit": "24b6ce7193f396b81426412280ca8c5fc038c147",
+  "made": "drafted from the recipes on 2026-11-26 (`bench.py label`); every kind's names checked against the code by independent searches on 2026-11-26. Loosely defined kinds follow the kind's description in the repository's config.",
+  "kinds": {
+    "public_api_function": {
+      "exact_fields": [
+        "return_type",
+        "signature"
+      ],
+      "items": {
+        "command_execute": {
+          "return_type": "command_result",
+          "signature": "command_result command_execute(command_context *context, const command_line *line)"
+        },
+        "command_line_free": {
+          "return_type": "void",
+          "signature": "void command_line_free(command_line *line)"
+        },
+        "command_parse": {
+          "return_type": "kv_status",
+          "signature": "kv_status command_parse(const char *input, command_line *line)"
+        },
+        "kv_capacity": {
+          "return_type": "size_t",
+          "signature": "size_t kv_capacity(const kv_store *store)"
+        },
+        "kv_clear": {
+          "return_type": "void",
+          "signature": "void kv_clear(kv_store *store)"
+        },
+        "kv_count": {
+          "return_type": "size_t",
+          "signature": "size_t kv_count(const kv_store *store)"
+        },
+        "kv_create": {
+          "return_type": "kv_store *",
+          "signature": "kv_store *kv_create(size_t initial_capacity)"
+        },
+        "kv_delete": {
+          "return_type": "kv_status",
+          "signature": "kv_status kv_delete(kv_store *store, const char *key)"
+        },
+        "kv_destroy": {
+          "return_type": "void",
+          "signature": "void kv_destroy(kv_store *store)"
+        },
+        "kv_exists": {
+          "return_type": "int",
+          "signature": "int kv_exists(const kv_store *store, const char *key)"
+        },
+        "kv_foreach": {
+          "return_type": "int",
+          "signature": "int kv_foreach(const kv_store *store, kv_visitor visitor, void *context)"
+        },
+        "kv_get": {
+          "return_type": "kv_status",
+          "signature": "kv_status kv_get(const kv_store *store, const char *key, const char **value)"
+        },
+        "kv_load": {
+          "return_type": "kv_status",
+          "signature": "kv_status kv_load(kv_store *store, const char *path)"
+        },
+        "kv_rename": {
+          "return_type": "kv_status",
+          "signature": "kv_status kv_rename(kv_store *store, const char *old_key, const char *new_key)"
+        },
+        "kv_save": {
+          "return_type": "kv_status",
+          "signature": "kv_status kv_save(const kv_store *store, const char *path)"
+        },
+        "kv_set": {
+          "return_type": "kv_status",
+          "signature": "kv_status kv_set(kv_store *store, const char *key, const char *value)"
+        },
+        "kv_status_message": {
+          "return_type": "const char *",
+          "signature": "const char *kv_status_message(kv_status status)"
+        },
+        "kv_touch": {
+          "return_type": "kv_status",
+          "signature": "kv_status kv_touch(kv_store *store, const char *key, int *created)"
+        }
+      }
+    },
+    "public_type": {
+      "exact_fields": [
+        "kind"
+      ],
+      "items": {
+        "command_context": {
+          "kind": "struct"
+        },
+        "command_line": {
+          "kind": "struct"
+        },
+        "command_result": {
+          "kind": "enum"
+        },
+        "kv_status": {
+          "kind": "enum"
+        },
+        "kv_store": {
+          "kind": "typedef"
+        },
+        "kv_visitor": {
+          "kind": "typedef"
+        }
+      }
+    },
+    "store_command": {
+      "exact_fields": [
+        "arguments"
+      ],
+      "items": {
+        "APPEND": {
+          "arguments": "<key> <value>"
+        },
+        "CLEAR": {},
+        "COUNT": {},
+        "DEL": {
+          "arguments": "<key> [key ...]"
+        },
+        "EXISTS": {
+          "arguments": "<key>"
+        },
+        "GET": {
+          "arguments": "<key>"
+        },
+        "HELP": {},
+        "KEYS": {
+          "arguments": "[prefix]"
+        },
+        "LEN": {
+          "arguments": "<key>"
+        },
+        "LOAD": {
+          "arguments": "[path]"
+        },
+        "MOVE": {
+          "arguments": "<old> <new>"
+        },
+        "PING": {},
+        "QUIT": {},
+        "SAVE": {
+          "arguments": "[path]"
+        },
+        "SET": {
+          "arguments": "<key> <value>"
+        },
+        "TOUCH": {
+          "arguments": "<key>"
+        }
+      }
+    },
+    "cli_usage": {
+      "exact_fields": [
+        "default"
+      ],
+      "items": {
+        "--help": {},
+        "-h": {},
+        "data_path": {
+          "default": "NULL"
+        }
+      }
+    },
+    "persistence_format": {
+      "exact_fields": [
+        "format"
+      ],
+      "items": {
+        "kv_load": {},
+        "kv_save": {},
+        "PERSIST_MAGIC": {
+          "format": "KVSTORE"
+        },
+        "PERSIST_MAX_FIELD_LENGTH": {
+          "format": "((size_t)1 << 24)"
+        },
+        "PERSIST_VERSION": {
+          "format": "1u"
+        },
+        "read_field": {},
+        "read_record": {},
+        "read_store": {},
+        "temporary_path_for": {},
+        "write_record": {}
+      }
+    },
+    "make_target": {
+      "exact_fields": [
+        "default"
+      ],
+      "items": {
+        "all": {},
+        "CC": {
+          "default": "cc"
+        },
+        "CFLAGS": {
+          "default": "-std=c11 -Wall -Wextra -Wpedantic -O2"
+        },
+        "check": {},
+        "clean": {},
+        "test": {}
+      }
+    }
+  }
+}

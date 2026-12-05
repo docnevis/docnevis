@@ -1,0 +1,26 @@
+{
+  "repo": "bat",
+  "cases": [
+    {
+      "name": "--quit-on-intr",
+      "doc": "README.md",
+      "change": "d9dd9729b8635f8ce657e0617ed5c3e4bf724a1d",
+      "fix": "3d174b8c09f6cddcbb857d5aa64f086df53b612f",
+      "commits_between": 1,
+      "change_subject": "Add flag to less to enable quitting on Ctrl-C",
+      "fix_subject": "Updated README.md to include -K option for less",
+      "skip": "a flag bat passes to less, not one of bat's"
+    },
+    {
+      "name": "--null",
+      "doc": "README.md",
+      "change": "962abcef80c6b7b5dd2ae960b984a41716514470",
+      "fix": "9b580c7a98b7132c7ec5736703676bd021c5f92c",
+      "commits_between": 2630,
+      "change_subject": "Update create.sh to quickly check for and update missing submodules",
+      "fix_subject": "Update documentation for git diff",
+      "skip": "a flag of xargs in an example, not one of bat's"
+    }
+  ],
+  "reviewed": "2026-11-27: each case's code and doc lines checked by hand; skipped cases say why"
+}

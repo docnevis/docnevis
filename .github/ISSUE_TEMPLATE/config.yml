@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Troubleshooting
+    url: https://github.com/docnevis/docnevis/blob/main/docs/troubleshooting.md
+    about: Common problems and what to do about them.
+  - name: Security problem
+    url: https://github.com/docnevis/docnevis/blob/main/SECURITY.md
+    about: Please report security problems privately, not in an issue.

@@ -1,0 +1,232 @@
+{
+  "repo": "sample-js",
+  "commit": "486229e00d8c743a4b8cbac6d4e133e27dee09fe",
+  "made": "drafted from the recipes on 2026-11-26 (`bench.py label`); every kind's names checked against the code by independent searches on 2026-11-26. Loosely defined kinds follow the kind's description in the repository's config.",
+  "kinds": {
+    "cli_command": {
+      "exact_fields": [
+        "handler"
+      ],
+      "items": {
+        "add": {
+          "handler": "run"
+        },
+        "clear": {
+          "handler": "run"
+        },
+        "done": {
+          "handler": "run"
+        },
+        "edit": {
+          "handler": "run"
+        },
+        "help": {
+          "handler": "run"
+        },
+        "list": {
+          "handler": "run"
+        },
+        "next": {
+          "handler": "run"
+        },
+        "remove": {
+          "handler": "run"
+        },
+        "search": {
+          "handler": "run"
+        },
+        "stats": {
+          "handler": "run"
+        },
+        "tags": {
+          "handler": "run"
+        },
+        "today": {
+          "handler": "run"
+        },
+        "undo": {
+          "handler": "run"
+        }
+      }
+    },
+    "cli_option": {
+      "exact_fields": [
+        "alias",
+        "type"
+      ],
+      "items": {
+        "all": {
+          "alias": "a",
+          "type": "boolean"
+        },
+        "clear-due": {
+          "type": "boolean"
+        },
+        "clear-tags": {
+          "type": "boolean"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "due": {
+          "alias": "d",
+          "type": "string"
+        },
+        "file": {
+          "alias": "f",
+          "type": "string"
+        },
+        "json": {
+          "type": "boolean"
+        },
+        "overdue": {
+          "type": "boolean"
+        },
+        "priority": {
+          "alias": "p",
+          "type": "string"
+        },
+        "sort": {
+          "alias": "s",
+          "type": "string"
+        },
+        "tag": {
+          "alias": "t",
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "public_export": {
+      "exact_fields": [
+        "source_module"
+      ],
+      "items": {
+        "DEFAULT_FILENAME": {},
+        "defaultStoragePath": {
+          "source_module": "src/storage.js"
+        },
+        "emptyState": {
+          "source_module": "src/storage.js"
+        },
+        "JsonFileStorage": {
+          "source_module": "src/storage.js"
+        },
+        "MemoryStorage": {
+          "source_module": "src/storage.js"
+        },
+        "NotFoundError": {
+          "source_module": "src/errors.js"
+        },
+        "parseDueDate": {
+          "source_module": "src/task.js"
+        },
+        "parseTaskId": {
+          "source_module": "src/taskManager.js"
+        },
+        "PATH_ENVIRONMENT_VARIABLE": {},
+        "PRIORITIES": {
+          "source_module": "src/task.js"
+        },
+        "run": {
+          "source_module": "src/cli.js"
+        },
+        "SORTERS": {
+          "source_module": "src/taskManager.js"
+        },
+        "STATUSES": {
+          "source_module": "src/task.js"
+        },
+        "STORAGE_VERSION": {},
+        "StorageError": {
+          "source_module": "src/errors.js"
+        },
+        "Task": {
+          "source_module": "src/task.js"
+        },
+        "TaskflowError": {
+          "source_module": "src/errors.js"
+        },
+        "TaskManager": {
+          "source_module": "src/taskManager.js"
+        },
+        "validateState": {},
+        "ValidationError": {
+          "source_module": "src/errors.js"
+        }
+      },
+      "note": "signature and kind are left out: the recipes write them in two styles (with and without the name), so neither is the one right text"
+    },
+    "task_field": {
+      "exact_fields": [
+        "default"
+      ],
+      "items": {
+        "completedAt": {
+          "default": "null"
+        },
+        "createdAt": {
+          "default": "new Date()"
+        },
+        "due": {
+          "default": "null"
+        },
+        "id": {},
+        "priority": {
+          "default": "medium"
+        },
+        "status": {
+          "default": "todo"
+        },
+        "tags": {
+          "default": "[]"
+        },
+        "title": {}
+      }
+    },
+    "error_class": {
+      "exact_fields": [
+        "extends",
+        "message"
+      ],
+      "items": {
+        "NotFoundError": {
+          "extends": "TaskflowError",
+          "message": "no task with id ${id}"
+        },
+        "StorageError": {
+          "extends": "TaskflowError"
+        },
+        "TaskflowError": {
+          "extends": "Error"
+        },
+        "ValidationError": {
+          "extends": "TaskflowError",
+          "message": "${field}: ${message}"
+        }
+      }
+    },
+    "storage_setting": {
+      "exact_fields": [
+        "default",
+        "env_var"
+      ],
+      "items": {
+        "DEFAULT_FILENAME": {
+          "default": ".taskflow.json"
+        },
+        "defaultStoragePath": {
+          "default": "path.join(homedir(), DEFAULT_FILENAME)"
+        },
+        "PATH_ENVIRONMENT_VARIABLE": {
+          "env_var": "TASKFLOW_FILE"
+        },
+        "STORAGE_VERSION": {
+          "default": "1"
+        }
+      }
+    }
+  }
+}

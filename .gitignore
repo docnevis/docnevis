@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+
+# Tool caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# DocNevis's local folder (it also ignores itself; the other files in .docnevis/ are committed)
+.docnevis/cache/
+
+# Personal planning notes (kept locally, not published)
+PLAN.md
+
+# Raw bench results (summaries go in bench/README.md)
+bench/results/
+
+# Coverage data (pytest --cov)
+.coverage
+.coverage.*
+htmlcov/
+.hypothesis/

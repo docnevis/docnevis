@@ -1,0 +1,179 @@
+{
+  "repo": "sample-go",
+  "commit": "b3e36b39e3f87826e187667c6011410079c61a08",
+  "made": "drafted from the recipes on 2026-11-26 (`bench.py label`); every kind's names checked against the code by independent searches on 2026-11-26. Loosely defined kinds follow the kind's description in the repository's config.",
+  "kinds": {
+    "api_route": {
+      "exact_fields": [
+        "handler",
+        "method",
+        "path"
+      ],
+      "items": {
+        "DELETE /notes/{id}": {
+          "handler": "handleDeleteNote",
+          "method": "DELETE",
+          "path": "/notes/{id}"
+        },
+        "GET /healthz": {
+          "handler": "handleHealth",
+          "method": "GET",
+          "path": "/healthz"
+        },
+        "GET /labels": {
+          "handler": "handleListTags",
+          "method": "GET",
+          "path": "/labels"
+        },
+        "GET /notes": {
+          "handler": "handleListNotes",
+          "method": "GET",
+          "path": "/notes"
+        },
+        "GET /notes/pinned": {
+          "handler": "handlePinnedNotes",
+          "method": "GET",
+          "path": "/notes/pinned"
+        },
+        "GET /notes/{id}": {
+          "handler": "handleGetNote",
+          "method": "GET",
+          "path": "/notes/{id}"
+        },
+        "GET /notes/{id}/tags": {
+          "handler": "handleNoteTags",
+          "method": "GET",
+          "path": "/notes/{id}/tags"
+        },
+        "GET /version": {
+          "handler": "handleVersion",
+          "method": "GET",
+          "path": "/version"
+        },
+        "PATCH /notes/{id}": {
+          "handler": "handleUpdateNote",
+          "method": "PATCH",
+          "path": "/notes/{id}"
+        },
+        "POST /notes": {
+          "handler": "handleCreateNote",
+          "method": "POST",
+          "path": "/notes"
+        }
+      }
+    },
+    "cli_flag": {
+      "exact_fields": [
+        "default",
+        "description",
+        "env_var"
+      ],
+      "items": {
+        "addr": {
+          "default": "127.0.0.1:8080",
+          "description": "listen address",
+          "env_var": "NOTES_ADDR"
+        },
+        "data": {
+          "description": "JSON data file, empty for in-memory only",
+          "env_var": "NOTES_DATA"
+        },
+        "log-format": {
+          "default": "text",
+          "description": "log format: text or json"
+        },
+        "log-level": {
+          "default": "info",
+          "description": "minimum log level: debug, info, warn or error",
+          "env_var": "NOTES_LOG_LEVEL"
+        },
+        "read-timeout": {
+          "description": "maximum time to read a whole request"
+        },
+        "shutdown-timeout": {
+          "description": "graceful shutdown timeout"
+        }
+      }
+    },
+    "note_field": {
+      "exact_fields": [
+        "go_type",
+        "json_name"
+      ],
+      "items": {
+        "Body": {
+          "go_type": "string",
+          "json_name": "body"
+        },
+        "CreatedAt": {
+          "go_type": "time.Time",
+          "json_name": "created_at"
+        },
+        "ID": {
+          "go_type": "string",
+          "json_name": "id"
+        },
+        "Pinned": {
+          "go_type": "bool",
+          "json_name": "pinned"
+        },
+        "Tags": {
+          "go_type": "[]string",
+          "json_name": "tags"
+        },
+        "Title": {
+          "go_type": "string",
+          "json_name": "title"
+        },
+        "UpdatedAt": {
+          "go_type": "time.Time",
+          "json_name": "updated_at"
+        }
+      }
+    },
+    "store_backend": {
+      "exact_fields": [],
+      "items": {
+        "File": {},
+        "Memory": {},
+        "Store": {}
+      }
+    },
+    "make_target": {
+      "exact_fields": [
+        "command",
+        "depends_on"
+      ],
+      "items": {
+        "all": {
+          "depends_on": "vet test build"
+        },
+        "build": {
+          "command": "go build -o $(BINARY) $(PACKAGE)"
+        },
+        "clean": {
+          "command": "rm -rf bin"
+        },
+        "cover": {
+          "command": "mkdir -p bin\n\tgo test -coverprofile=bin/coverage.out ./...\n\tgo tool cover -func=bin/coverage.out"
+        },
+        "fmt": {
+          "command": "gofmt -w ."
+        },
+        "race": {
+          "command": "go test -race ./..."
+        },
+        "run": {
+          "command": "./$(BINARY) -data notes.json",
+          "depends_on": "build"
+        },
+        "test": {
+          "command": "go test ./..."
+        },
+        "vet": {
+          "command": "go vet ./..."
+        }
+      }
+    }
+  }
+}
