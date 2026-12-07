@@ -623,3 +623,110 @@ def test_a_deletion_that_another_answer_on_the_same_lines_contradicts_is_dropped
     _drop_contradicted(result, {"d.md": doc})
     assert [e.status for e in result.edits] == ["no_change", "rejected", "applied"]
     assert "keeps them" in result.edits[1].note
+
+
+STEPS = """\
+# Testing
+
+```sh
+kubectl get widgets,gadgets,doohickeys
+kubectl get doohickey d-1 -o yaml
+```
+"""
+
+
+def test_a_name_the_code_no_longer_has_is_replaced_or_left_for_a_person() -> None:
+    """In a full check DocNevis does not know what replaced `doohickey`: a fix may write the
+    current item in its place, but never delete the command or drop the name from it (that
+    changes what readers do). A name the change removed may still be dropped."""
+    gone = Finding("unknown", "crd", ["doohickey"], "docs/c.md", 5, 5, "code")
+    line = "kubectl get doohickey d-1 -o yaml"
+    assert _check_edit(gone, STEPS, line, line.replace("doohickey", "gizmo"), [], _facts()) is None
+    deleted = _check_edit(gone, STEPS, line + "\n", "", [], _facts())
+    assert deleted is not None and "deletes a line" in deleted
+    listed = Finding("unknown", "crd", ["doohickeys"], "docs/c.md", 4, 4, "code")
+    old = "widgets,gadgets,doohickeys"
+    dropped = _check_edit(listed, STEPS, old, "widgets,gadgets", [], _facts())
+    assert dropped is not None and "without writing the current item" in dropped
+    removed = replace(listed, from_change=True)
+    assert _check_edit(removed, STEPS, old, "widgets,gadgets", [], _facts()) is None
+
+
+def test_needs_person_leaves_the_finding_open_and_records_no_decision() -> None:
+    gone = Finding("unknown", "crd", ["doohickey"], "docs/c.md", 5, 5, "code")
+    answer = {"decision": "needs_person", "reason": "unclear what replaced it", "edits": []}
+    router, _ = _router([{**answer, "covers": []}])
+    result = fix_prose(router, CONFIG, [gone], {"docs/c.md": STEPS}, _facts(), describe)
+    (edit,) = result.edits
+    assert edit.status == "rejected" and "unclear what replaced it" in edit.note
+    assert result.texts["docs/c.md"] == STEPS
+
+
+HELM = """\
+# Install
+
+```sh
+helm install host chart \\
+  --set controller.repo=op \\
+  --set controller.tag=dev
+helm install guest chart \\
+  --set controller.repo=op \\
+  --set controller.tag=dev
+```
+"""
+
+
+def test_old_names_in_one_command_are_asked_about_together() -> None:
+    """Each stale `--set` line is a finding; asked apart, the edits (each widened to be
+    unique) overlap and all but one are rejected. One question fixes the whole command."""
+    facts = FactSet()
+    for name in ("manager.repo", "manager.tag"):
+        facts.add(Fact("crd", name, {"name": name}, [Evidence("values.yaml", 1, name)]))
+    repo = Finding("unknown", "crd", ["controller.repo"], "docs/c.md", 5, 5, "code", also=[8])
+    tag = Finding("unknown", "crd", ["controller.tag"], "docs/c.md", 6, 6, "code", also=[9])
+    old = HELM.split("```sh\n")[1].split("```")[0]
+    router, provider = _router([_edit(old, old.replace("controller.", "manager."), [])])
+    result = fix_prose(router, CONFIG, [repo, tag], {"docs/c.md": HELM}, facts, describe)
+    (edit,) = result.edits
+    assert edit.status == "applied" and edit.parts == [repo, tag]
+    assert "controller." not in result.texts["docs/c.md"]
+    asked = provider.requests[0].messages[-1].content
+    assert "controller.repo" in asked and "controller.tag" in asked
+
+
+def test_a_new_dotted_name_holding_the_old_one_is_not_the_old_name() -> None:
+    """`--set image.tag=x` fixed to `--set manager.image.tag=x`, and `imagePullPolicy` to
+    `manager.image.pullPolicy`, no longer mention the old names."""
+    from docnevis.write.prose import _still_names
+
+    assert not _still_names("image.tag", "--set manager.image.tag=dev")
+    assert not _still_names("imagePullPolicy", "set `manager.image.pullPolicy=Never`")
+    assert _still_names("image.tag", "--set image.tag=dev")
+    assert _still_names("image.tag", "use `image.tag`.")
+    assert _still_names("Availability Zone", "an AvailabilityZone")
+
+
+def test_an_answer_for_a_person_is_remembered_and_the_finding_stays_open() -> None:
+    """ "needs_person" is stored as an open decision: the next check lists the finding for a
+    person with the AI's reason (not as fixed by AI, and still failing a check), and the AI
+    is not asked again while the text is unchanged. Decisions without it are written as
+    before."""
+    from docnevis.report import to_markdown as report
+
+    gone = Finding("unknown", "crd", ["doohickey"], "docs/c.md", 5, 5, "code")
+    decisions = Decisions()
+    decisions.add(gone, STEPS.splitlines(), "unclear what replaced it", "m", open=True)
+    decisions.add(INCOMPLETE, DOC.splitlines(), "examples only", "m")
+    saved = json.loads(decisions.to_json())["decisions"]
+    assert sorted(str(d.get("open")) for d in saved) == ["None", "True"]
+
+    again = Finding("unknown", "crd", ["doohickey"], "docs/c.md", 5, 5, "code")
+    (marked,) = apply_decisions([again], decisions, {"docs/c.md": STEPS.splitlines()})
+    assert marked.person == "unclear what replaced it" and not marked.accepted
+    text = report([marked], title="r", mode="scratch")
+    assert "Needs a person" in text and "Fixed by AI" not in text
+    assert "The AI left it for a person: unclear what replaced it" in text
+
+    router, provider = _router([])
+    result = fix_prose(router, CONFIG, [marked], {"docs/c.md": STEPS}, _facts(), describe)
+    assert result.edits == [] and provider.requests == []

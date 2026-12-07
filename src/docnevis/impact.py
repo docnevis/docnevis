@@ -370,6 +370,11 @@ def _match_plain(name: str, facts: list[Fact]) -> Fact | None:
     return None
 
 
+# The detail of a "not documented" finding whose kind no doc is mapped to: `docnevis
+# generate` writes pages for such kinds.
+UNMAPPED = "no doc is mapped to this kind"
+
+
 @dataclass
 class Finding:
     kind: FindingKind
@@ -390,6 +395,9 @@ class Finding:
     fixable: bool = False
     # Why this was accepted as is by a merged "no change needed" decision ("" = still open).
     accepted: str = ""
+    # Why the AI left this for a person ("needs_person": it cannot tell what replaced an old
+    # name), remembered while the text is unchanged. The finding stays open.
+    person: str = ""
     # For a name the change removed: the item's new name, when it was renamed.
     renamed_to: str = ""
     # Other lines of the block that name it too (reported once per block).
@@ -978,6 +986,7 @@ def analyze(
 
     # Every fact type counts, including ones no doc is mapped to: their facts are documented
     # nowhere, which is exactly what a repository without docs looks like.
+    mapped = {t for m in config.mappings for t in m.facts}
     for fact_type in sorted(config.fact_types):
         never = [f for f in facts.of_type(fact_type) if f.key not in mentioned[fact_type]]
         if never:
@@ -986,6 +995,7 @@ def analyze(
                     "undocumented",
                     fact_type,
                     [f.name for f in never],
+                    detail="" if fact_type in mapped else UNMAPPED,
                     from_change=any(f.key in added for f in never),
                     new=[f.name for f in never if f.key in added],
                 )

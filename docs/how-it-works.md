@@ -146,11 +146,17 @@ list) count as there. A link to a page now in another format (`cli.md` that beca
   the flagged lines, it adds (or removes) the names it should, and it brings in no name the
   code does not have. The doc is read again afterwards, and an edit that left a wrong name is
   undone. It extends only text meant to name every item, and never adds a sentence about items
-  the text does not cover.
+  the text does not cover. A name the code no longer has is replaced with the item that took
+  its place; when the facts do not show which one, the AI says so and leaves it for a person:
+  it never deletes a command, step, list entry or row that uses the old name (that would
+  change what readers do), unless the pull request removed that item. Old names in one
+  command or table are fixed together, in one edit.
 - **Decisions.** A "no change needed" answer (a list that shows examples), or a fix that leaves
   some items out on purpose, is saved in `.docnevis/decisions.json` with its reason, tied to the
   text. Merging the docs pull request records it; the part is then "Accepted as is" until
-  someone edits it. Decisions whose text or item is gone are removed.
+  someone edits it. An answer that a person must decide is saved the same way, but its finding
+  stays open: reports list it under "Needs a person" with the AI's reason, and the AI is not
+  asked again until someone edits that text. Decisions whose text or item is gone are removed.
 - **New sections** are written right after their siblings, in their style, from the item's
   defining file, using only names from that code and the existing docs.
 - **Pages for kinds no doc covers** (`docnevis generate`): explanations from the code, and

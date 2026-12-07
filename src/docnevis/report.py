@@ -6,7 +6,7 @@ import json
 import re
 from dataclasses import asdict
 
-from docnevis.impact import Finding
+from docnevis.impact import UNMAPPED, Finding
 
 TITLES = {
     "incomplete": "Incomplete list",
@@ -167,7 +167,9 @@ def _summary(findings: list[Finding], commands: bool = True) -> list[str]:
     by_ai = [
         f
         for f in findings
-        if not _rebuilt(f) and f.kind in ("incomplete", "unknown", "changed", "missing_section")
+        if not _rebuilt(f)
+        and not f.person
+        and f.kind in ("incomplete", "unknown", "changed", "missing_section")
     ]
     documented_by_ai = [f for f in findings if not _rebuilt(f) and _ai_documents(f)]
     person = [
@@ -214,7 +216,7 @@ def _summary(findings: list[Finding], commands: bool = True) -> list[str]:
         lines.append(
             "docnevis run --mode write   # rebuilds what comes from the code; AI fixes the text"
         )
-    if any(f.kind == "undocumented" for f in person):
+    if any(f.kind == "undocumented" and f.detail == UNMAPPED for f in person):
         lines.append(
             "docnevis generate --write   # writes pages for kinds of items no doc covers yet"
         )
@@ -230,7 +232,8 @@ def _details(findings: list[Finding]) -> list[str]:
         out += ["", f"### `{doc}`", ""]
         for f in sorted((f for f in findings if f.doc == doc), key=lambda f: f.first):
             lines = f"line {f.first}" if f.first == f.last else f"lines {f.first}-{f.last}"
-            out.append(f"- **{TITLES[f.kind]}** ({lines}): {describe(f)}")
+            person = f" The AI left it for a person: {f.person}" if f.person else ""
+            out.append(f"- **{TITLES[f.kind]}** ({lines}): {describe(f)}{person}")
     ai_docs = [f for f in findings if f.kind == "ai_docs"]
     if ai_docs:
         out += ["", "### Docs for AI agents", ""]

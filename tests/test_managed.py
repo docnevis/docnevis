@@ -461,3 +461,16 @@ def test_region_change_names_items_and_ignores_padding() -> None:
     assert (change.added, change.changed, change.removed) == (["count"], [], 0)
     tree = region_change(["Root", "└── add"], ["Root", "├── add", "└── list"], facts, "md")
     assert tree.added == ["list"] and tree.changed == []
+
+
+def test_a_rewritten_header_gets_a_compact_separator() -> None:
+    """A padded table rewritten compact gets `| --- |` under its header, keeping alignment;
+    a table whose header stays as it was keeps its separator as written (`|---|---|`)."""
+    from docnevis.docformat import _render_pipe
+
+    padded = ["| Resource   | Type   |", "| :--------- | -----: |", "| Federation | `Fed` |"]
+    out = _render_pipe(["Resource", "Type"], [["Federation", "`Fed`"]], padded)
+    assert out[:2] == ["| Resource | Type |", "| :--- | ---: |"]
+    compact = ["| Resource | Type |", "|---|---|", "| Federation | `Fed` |"]
+    out = _render_pipe(["Resource", "Type"], [["Federation", "`Fed`"]], compact)
+    assert out[1] == "|---|---|"

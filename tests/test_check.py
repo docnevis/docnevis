@@ -9,7 +9,15 @@ from typing import Any
 import pytest
 
 from docnevis.config import Config, FactType, Mapping, default_llm
-from docnevis.impact import Block, Finding, analyze, match_fact, only_changes, split_blocks
+from docnevis.impact import (
+    UNMAPPED,
+    Block,
+    Finding,
+    analyze,
+    match_fact,
+    only_changes,
+    split_blocks,
+)
 from docnevis.llm.base import Request
 from docnevis.llm.router import Router
 from docnevis.read.claims import Claim, ClaimSet, doc_jobs, read_claims
@@ -158,11 +166,15 @@ def test_report_summary_groups_by_who_fixes_it() -> None:
     assert "<details>" in text and "docnevis run --mode write" in text
 
     prose = Finding("incomplete", "cmd", ["pending"], "docs/a.md", 4, 4, "prose")
-    other = Finding("undocumented", "flag", ["--all"])
+    other = Finding("undocumented", "flag", ["--all"], detail=UNMAPPED)
     text = to_markdown([*sections, undocumented, prose, other], title="R", mode="m")
     assert "**Fixed by AI, for you to review:** 1 place(s) in the text of `docs/a.md`" in text
     assert "**Needs a person:** 1 finding(s), in the list below." in text
     assert "docnevis generate --write" in text  # no doc covers flags yet
+    # Flags a mapped doc leaves out are for a person; `generate` writes no page for them.
+    mapped = Finding("undocumented", "flag", ["--all"])
+    text = to_markdown([*sections, undocumented, prose, mapped], title="R", mode="m")
+    assert "docnevis generate" not in text
 
     # pipx: an AI fix adds the new variable to the hand-written table, which documents it.
     table = Finding("incomplete", "env", ["PIPX_OUTPUT"], "docs/env.rst", 22, 73, "table")

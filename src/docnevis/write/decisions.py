@@ -45,6 +45,9 @@ class Decision:
     reason: str
     by: str = ""
     date: str = ""
+    # An answer that a person must decide: the finding stays open (it is not accepted), and
+    # the AI is not asked again while the text is unchanged. Written only when true.
+    open: bool = False
 
     def matches(self, finding: Finding, digest: str) -> bool:
         """The same reviewed text, and the same names left out (or the same outdated ones).
@@ -79,7 +82,9 @@ class Decisions:
             [Decision(**{**d, "names": tuple(d["names"])}) for d in data.get("decisions", [])]
         )
 
-    def add(self, finding: Finding, lines: list[str], reason: str, by: str) -> None:
+    def add(
+        self, finding: Finding, lines: list[str], reason: str, by: str, *, open: bool = False
+    ) -> None:
         assert finding.doc is not None
         decision = Decision(
             doc=finding.doc,
@@ -90,6 +95,7 @@ class Decisions:
             reason=reason,
             by=by,
             date=datetime.now(UTC).date().isoformat(),
+            open=open,
         )
         # One block leaves out one set of items: a newer "incomplete" decision for the same
         # text replaces the older one (written before an item was added to the code).
@@ -190,7 +196,8 @@ class Decisions:
         items = sorted(self.items, key=lambda d: (d.doc, d.fact_type, d.names))
         return (
             json.dumps(
-                {"version": DECISIONS_VERSION, "decisions": [asdict(d) for d in items]}, indent=2
+                {"version": DECISIONS_VERSION, "decisions": [_dumped(d) for d in items]},
+                indent=2,
             )
             + "\n"
         )
@@ -200,6 +207,13 @@ class Decisions:
         path.parent.mkdir(parents=True, exist_ok=True)
         write_text(path, self.to_json())
         return path
+
+
+def _dumped(d: Decision) -> dict[str, object]:
+    data = asdict(d)
+    if not d.open:
+        del data["open"]  # files written before open answers existed stay as they were
+    return data
 
 
 def _one_list(a: Decision, b: Decision) -> bool:
@@ -236,7 +250,9 @@ def apply_decisions(
             continue
         digest = block_digest(doc_lines[finding.doc], finding.first, finding.last)
         match = next((d for d in decisions.items if d.matches(finding, digest)), None)
-        if match is not None:
+        if match is not None and match.open:
+            finding.person = match.reason or "a person must decide"
+        elif match is not None:
             finding.accepted = match.reason or "accepted as is"
     return result
 

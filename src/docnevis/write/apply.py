@@ -147,6 +147,11 @@ def plan_changes(
     for edit in changes.prose.edits:
         if edit.status == "no_change":
             decisions.add(edit.finding, original[edit.doc].splitlines(), edit.reason, edit.by)
+        elif edit.person:
+            # Remembered per finding (each of its own lines), so the next check finds it.
+            for part in edit.parts or [edit.finding]:
+                lines = original[edit.doc].splitlines()
+                decisions.add(part, lines, edit.reason, edit.by, open=True)
     record_partial_edits(changes.prose, decisions)
     for section in changes.sections.sections:
         if section.status == "no_section":
@@ -188,7 +193,12 @@ def rename_on_lines(text: str, lines_at: list[int], old: str, new: str) -> str:
 
 
 def _unresolved(findings: list[Finding], changes: Changes, texts: dict[str, str]) -> list[Finding]:
-    handled = {id(e.finding) for e in changes.prose.edits if e.status in ("applied", "no_change")}
+    handled = {
+        id(f)
+        for e in changes.prose.edits
+        if e.status in ("applied", "no_change")
+        for f in (e.finding, *e.parts)
+    }
     done_names = {
         (s.fact.type, s.fact.name)
         for s in changes.sections.sections

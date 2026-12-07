@@ -680,18 +680,32 @@ def _render_pipe(
     def line(cells: list[str]) -> str:
         return "| " + " | ".join(cells) + " |"
 
-    # The separator row as the table already writes it (`|---|---|`, alignment colons), when
-    # it has as many columns: a rebuild then changes no line it does not need to.
+    # The separator row as the table already writes it (`|---|---|`), when the header row
+    # stays as it was: a rebuild then changes no line it does not need to. A header rewritten
+    # compact gets a compact separator too (not a padded `| ------------ |` under it), with
+    # the old alignment colons.
+    header = line([cell(h) for h in headers])
     separator = line(["---"] * len(headers))
-    for old in existing or []:
+    old_lines = existing or []
+    for i, old in enumerate(old_lines):
         if _PIPE_SEPARATOR.match(old) and len(_split_pipe(old)) == len(headers):
-            separator = old.strip()
+            if i > 0 and old_lines[i - 1].strip() == header:
+                separator = old.strip()
+            else:
+                separator = line([_aligned(c) for c in _split_pipe(old)])
             break
     return [
-        line([cell(h) for h in headers]),
+        header,
         separator,
         *(line([cell(c) for c in r]) for r in rows),
     ]
+
+
+def _aligned(cell: str) -> str:
+    """A separator cell written compact, keeping its alignment (`:---`, `---:`, `:---:`)."""
+    cell = cell.strip()
+    left, right = cell.startswith(":"), cell.endswith(":") and len(cell) > 1
+    return (":" if left else "") + "---" + (":" if right else "")
 
 
 # A cell line reST would read as markup: only punctuation ("" reads as a title overline) or

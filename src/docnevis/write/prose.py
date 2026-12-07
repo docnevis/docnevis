@@ -11,7 +11,7 @@ import difflib
 import json
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import pairwise
 from typing import Any, Literal
 
@@ -34,7 +34,7 @@ from docnevis.write.grounding import (
     words,
 )
 
-PROMPT_VERSION = "fix-prose-v4"
+PROMPT_VERSION = "fix-prose-v5"
 # Lines around a flagged block that an edit may also touch (a sentence can span them).
 EDIT_MARGIN_LINES = 3
 CONTEXT_LINES = 60
@@ -60,12 +60,18 @@ Make the smallest edit that makes the text correct:
   purpose: do not add it there.
 - If the text is correct as it is (for example a list that is meant to show only some items,
   like the children of a parent), answer with decision "no_change" and say why.
+- A name the code no longer has: when the facts show which current item took its place (a
+  renamed resource, a moved route or key), write that item's name where the old one is.
+  Never delete a command, a step, a list entry or a table row that uses the old name, and
+  never just drop the name from a command: that changes what readers do. When the facts do
+  not show what replaced it, answer with decision "needs_person" and say what a person must
+  decide.
 - covers: the names from the finding that your edit adds (or, for outdated names, removes)."""
 
 SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
-        "decision": {"type": "string", "enum": ["edit", "no_change"]},
+        "decision": {"type": "string", "enum": ["edit", "no_change", "needs_person"]},
         "reason": {"type": "string"},
         "edits": {
             "type": "array",
@@ -100,6 +106,10 @@ class ProseEdit:
     note: str = ""
     # The model that wrote the edit or decision.
     by: str = ""
+    # The findings asked about together as `finding` (old names in one command or table).
+    parts: list[Finding] = field(default_factory=list)
+    # The AI answered that a person must decide (remembered as an open decision).
+    person: bool = False
 
     def diff(self) -> str:
         return "".join(
@@ -247,8 +257,14 @@ def _check_edit(
         missing = [c for c in covers if not has_whole_name(c, new)]
         if missing:
             return f"says it adds {', '.join(missing)} but the new text does not contain it"
-    if finding.kind == "unknown" and any(names_item(n, new) for n in finding.names):
+    if finding.kind == "unknown" and any(_still_names(n, new) for n in finding.names):
         return f"still mentions {', '.join(finding.names)}"
+    if finding.kind == "unknown" and not finding.renamed_to and not finding.from_change:
+        # Not a name the change removed (then dropping it is right): what replaced it is
+        # unknown, so its uses are updated, never deleted.
+        problem = _drops_use(finding, old, new, facts)
+        if problem:
+            return problem
     if finding.renamed_to and not names_item(finding.renamed_to, new):
         return f"drops the mention instead of writing the new name {finding.renamed_to}"
     known = _known_values(facts)
@@ -274,6 +290,40 @@ def _check_edit(
     remarks = set(commentary(new)) - set(commentary(old))
     if remarks:
         return f"talks about what it was shown instead of the project: {' '.join(sorted(remarks))}"
+    return None
+
+
+def _still_names(name: str, text: str) -> bool:
+    """Whether a fix's new text still has the old name: as written (`imagePullPolicy` is not
+    in `image.pullPolicy`), and not as part of a longer dotted name (`image.tag` is not in
+    `manager.image.tag`). A name of several words is still found however it is spaced."""
+    bare = name.strip(" `")
+    if re.search(r"\s", bare):
+        return names_item(bare, text)
+    return re.search(rf"(?<![\w.-]){re.escape(bare)}(?![\w-]|\.\w)", text) is not None
+
+
+def _filled_lines(text: str) -> int:
+    return sum(1 for line in text.split("\n") if line.strip())
+
+
+def _drops_use(finding: Finding, old: str, new: str, facts: FactSet) -> str | None:
+    """Why an edit for a name the code no longer has must be rejected: it deletes a line (a
+    command, a step, a list entry, a table row), or takes the name out of a command, list or
+    table without writing the item that took its place. Either changes what readers do; when
+    the replacement is not clear, a person decides."""
+    if _filled_lines(new) < _filled_lines(old):
+        return (
+            "it deletes a line that uses the old name; write the current item that took its "
+            "place, or answer needs_person"
+        )
+    if finding.block in ("code", "table", "list"):
+        current = [f.name for f in facts.of_type(finding.fact_type)]
+        if not any(names_item(n, new) and not names_item(n, old) for n in current):
+            return (
+                "it takes the old name out of a command, list or table without writing the "
+                "current item that took its place; write that item, or answer needs_person"
+            )
     return None
 
 
@@ -459,6 +509,17 @@ def propose_edit(
             continue
         data = response.data or {}
         reason = str(data.get("reason", ""))
+        if data.get("decision") == "needs_person":
+            # Left open, never recorded as a decision: the AI cannot tell what replaced it.
+            return ProseEdit(
+                finding.doc,
+                finding,
+                "rejected",
+                reason,
+                note=reason,
+                by=response.model,
+                person=True,
+            )
         if data.get("decision") == "no_change":
             if steered:
                 # Never recorded as a decision: the finding stays open for a person.
@@ -525,11 +586,18 @@ def fix_prose(
 ) -> ProseResult:
     """Propose and apply edits for every prose finding, then re-check the edited docs."""
     result = ProseResult(texts=dict(texts))
-    todo = [
-        f
-        for f in findings
-        if f.kind in FIXABLE_KINDS and not f.fixable and not f.accepted and f.doc in texts
-    ]
+    asked = _together(
+        [
+            f
+            for f in findings
+            if f.kind in FIXABLE_KINDS
+            and not f.fixable
+            and not f.accepted
+            and not f.person
+            and f.doc in texts
+        ],
+        texts,
+    )
 
     def propose(finding: Finding) -> ProseEdit:
         assert finding.doc is not None
@@ -544,6 +612,8 @@ def fix_prose(
             code_files,
         )
 
+    todo = [f for f, _ in asked]
+    todo_parts = {id(f): parts for f, parts in asked}
     # Asked side by side (each edit is checked against the doc as it is), used in order.
     for answer in router.map("write", todo, propose):
         if isinstance(answer, BudgetExceeded):
@@ -552,6 +622,7 @@ def fix_prose(
             continue
         if isinstance(answer, Exception):
             raise answer
+        answer.parts = todo_parts.get(id(answer.finding), [answer.finding])
         result.edits.append(answer)
 
     _drop_contradicted(result, texts)
@@ -581,6 +652,55 @@ def fix_prose(
                 continue
         result.texts[doc] = new_text
     return result
+
+
+def _together(
+    findings: list[Finding], texts: dict[str, str]
+) -> list[tuple[Finding, list[Finding]]]:
+    """The findings to ask about, each with the findings it stands for. Names the code no
+    longer has in one command, table or list (each `--set` line of a `helm install`) are one
+    question: asked apart, each answer's edit takes in the lines around it to be unique, and
+    the edits overlap, so all but one are rejected."""
+    out: list[tuple[Finding, list[Finding]]] = []
+    groups: dict[tuple[str, str, int], list[Finding]] = {}
+    blocks_of: dict[str, list[Any]] = {}
+    for f in findings:
+        if f.kind != "unknown" or f.renamed_to or f.block not in ("code", "table", "list"):
+            out.append((f, [f]))
+            continue
+        assert f.doc is not None
+        if f.doc not in blocks_of:
+            blocks_of[f.doc] = split_blocks(texts[f.doc].splitlines(), doc_format(f.doc))
+        block = next((b for b in blocks_of[f.doc] if b.contains(f.first)), None)
+        if block is None:
+            out.append((f, [f]))
+            continue
+        key = (f.doc, f.fact_type, block.first)
+        if key not in groups:
+            groups[key] = []
+            out.append((f, groups[key]))  # replaced below once the group is complete
+        groups[key].append(f)
+    merged: list[tuple[Finding, list[Finding]]] = []
+    for f, parts in out:
+        if len(parts) <= 1:
+            merged.append((parts[0] if parts else f, parts or [f]))
+            continue
+        lines = sorted({n for p in parts for n in (p.first, *p.also)})
+        merged.append(
+            (
+                replace(
+                    parts[0],
+                    names=list(dict.fromkeys(n for p in parts for n in p.names)),
+                    first=lines[0],
+                    last=lines[-1],
+                    also=lines[1:],
+                    from_change=all(p.from_change for p in parts),
+                    detail="\n".join(dict.fromkeys(p.detail for p in parts if p.detail)),
+                ),
+                parts,
+            )
+        )
+    return merged
 
 
 def _drop_contradicted(result: ProseResult, texts: dict[str, str]) -> None:

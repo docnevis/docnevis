@@ -21,6 +21,20 @@ What changed in each release of DocNevis. Versions follow the rules in
   rest as not done and exits with code `3`; before, it saved nothing.
 - `recipes learn` shows a big file (generated code) as excerpts around the expected items,
   and a retry says where any extra match is: each try cost the whole file before.
+- An AI fix for a name the code no longer has (a resource a test guide still uses) no longer
+  deletes the commands, steps, list entries or rows that use it: it writes the item that
+  took its place, or leaves it for a person. Before, it shortened manual test procedures.
+  (A name a pull request removed may still be dropped from lists.)
+- Old names in one command or table (each `--set` line of a `helm install`) are fixed in one
+  edit; fixed one by one, the edits overlapped and only the first was kept.
+- An AI answer that a person must decide is remembered with its reason: reports list the
+  finding under "Needs a person" (it still fails the check), not as "Fixed by AI", and the AI
+  is not asked again until the text changes.
+- A fix that writes `manager.image.tag` for `image.tag`, or `manager.image.pullPolicy` for
+  `imagePullPolicy`, is no longer taken as still naming the old value.
+- Reports suggest `docnevis generate --write` only for kinds no doc is mapped to.
+- A padded table rebuilt as compact rows also gets a compact separator row (`| --- |`), with
+  its alignment, instead of keeping the padded one under a compact header.
 
 ## 0.1.3
 
