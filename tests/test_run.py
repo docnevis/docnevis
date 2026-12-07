@@ -768,3 +768,32 @@ def test_no_credentials_at_all_exit_with_their_own_code() -> None:
     assert cli._fail(MissingCredentials("claude: no Anthropic credentials found")).exit_code == 4
     assert cli._fail(ProviderUnavailable("claude: invalid credentials")).exit_code == 1
     assert cli._fail("anything else").exit_code == 1
+
+
+def test_the_docs_repo_pr_points_to_the_code_repo_pr_for_ai_docs(
+    repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Seen on sample-go-docs: its PR said "Docs for AI agents: 1 file(s) updated" while those
+    # files were in the code repository's PR.
+    docs_repo = _separate(repo, tmp_path)
+    calls: dict[Path, dict[str, Any]] = {}
+
+    def fake_open(root: Path, files: dict[str, str], **kwargs: Any) -> Any:
+        calls[Path(root).resolve()] = kwargs
+        return PullRequest("https://gh/1", "b", True)
+
+    def fake_ai_docs(output: Any, *args: Any, **kwargs: Any) -> None:
+        output.code_files["AGENTS.md"] = "# AGENTS\n"
+        output.ai_updated.append("AGENTS.md")
+
+    monkeypatch.setattr(cli, "open_docs_pr", fake_open)
+    monkeypatch.setattr(cli, "ai_docs_present", lambda config, root: True)
+    monkeypatch.setattr(cli, "_add_ai_docs", fake_ai_docs)
+    args = ["run", str(repo), "--docs", str(docs_repo), "--mode", "pr", "--no-ai-fixes"]
+    result = CliRunner().invoke(cli.app, args)
+    assert result.exit_code == 0, result.output
+    docs_body = calls[docs_repo.resolve()]["body"]
+    code_body = calls[repo.resolve()]["body"]
+    assert "in the pull request on the code repository" in docs_body
+    assert "1 file(s) updated" not in docs_body and "AGENTS.md" not in docs_body
+    assert "1 file(s) updated" in code_body and "AGENTS.md" in code_body

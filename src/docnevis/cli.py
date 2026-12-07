@@ -1683,11 +1683,16 @@ def _run_summary(
     repo_id: str,
     commit: str | None,
     stopped: str | None,
+    *,
+    ai_docs: bool = True,
 ) -> str:
-    """What the run changed, for the docs PR body."""
+    """What the run changed, for the docs PR body (without the docs for AI agents for the
+    docs repository's PR when they go to the code repository's)."""
     parts = [
         summary_markdown(changes, _source_link(repo_id, commit)),
-        _ai_docs_summary(output.ai_updated, output.removed, refresh, output.ai_notes),
+        _ai_docs_summary(output.ai_updated, output.removed, refresh, output.ai_notes)
+        if ai_docs
+        else "",
     ]
     if stopped:
         parts.insert(0, _stopped_summary(stopped, changes.unresolved))
@@ -1762,6 +1767,29 @@ def _deliver_run(
         _report_markdown(result, "DocNevis report", commands=False),
         len(result.open_findings),
     )
+    docs_body = body
+    if not same_docs:
+        # With the docs in their own repository, the docs for AI agents (and docs marked
+        # `in: code`) go to a pull request on the code repository: this one only points there.
+        docs_glance = glance_markdown(changes, [], [], stopped=bool(stopped))
+        if output.ai_updated or removed:
+            docs_glance += (
+                "\n- **Docs for AI agents:** in the pull request on the code repository, "
+                "where agents read them."
+            )
+        if result.hand_edits:
+            docs_glance += (
+                f"\n- **Hand edits:** {len(result.hand_edits)} found in generated parts "
+                "(listed in the check below)."
+            )
+        docs_body = _pr_body(
+            _pr_intro(repo_id, commit, _commit_of(repo, result.mode.since)),
+            docs_glance,
+            _run_summary(changes, output, result, None, repo_id, commit, stopped, ai_docs=False),
+            [] if stopped else changes.unresolved,
+            _report_markdown(result, "DocNevis report", commands=False),
+            len(result.open_findings),
+        )
 
     def newer(other: str) -> bool:
         # The PR was built from `other`: a run for an older commit leaves it alone.
@@ -1775,7 +1803,7 @@ def _deliver_run(
                 branch=branch_for(repo_id),
                 base=config.docs.branch,
                 title=f"docs: sync with {repo_id} at {short}",
-                body=body,
+                body=docs_body,
                 labels=config.delivery.labels,
                 # Old cards are in the docs repo only when it is the code repo.
                 deleted=removed if same_docs else [],

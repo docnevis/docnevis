@@ -3,6 +3,12 @@
 What changed in each release of DocNevis. Versions follow the rules in
 [docs/development.md](docs/development.md#versions-and-releases).
 
+## Unreleased
+
+- With the docs in their own repository, the docs repository's pull request no longer
+  claims the docs for AI agents it does not hold: it points to the code repository's pull
+  request, where they are.
+
 ## 0.1.2
 
 The first release. (0.1.0 and 0.1.1, published earlier the same day, were withdrawn before
