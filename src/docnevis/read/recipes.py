@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from docnevis.config import STATE_DIR, ConfigError, problem_lines
 from docnevis.formats import read_yaml
 from docnevis.llm.redact import redact
-from docnevis.read.evidence import Checked, check
+from docnevis.read.evidence import Checked, braces, check
 from docnevis.read.facts import Evidence, Fact, same_value
 from docnevis.repo import glob_match
 from docnevis.textfile import write_text
@@ -234,7 +234,7 @@ def apply_recipe(recipe: Recipe, path: str, text: str, fields: list[str]) -> lis
     return facts
 
 
-_FORMAT_PART = re.compile(r"\{(\w+)(?:\|(upper|lower|kebab))?\}")
+_FORMAT_PART = re.compile(r"\{(\w+)(?:\|(upper|lower|kebab|braces))?\}")
 # A word boundary inside an identifier: `ShowStats`, `show_stats`, `HTTPServer`.
 _CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 
@@ -255,6 +255,8 @@ def _format_name(name_format: str, groups: dict[str, str]) -> str:
         how = m.group(2)
         if how == "kebab":
             return kebab(value)
+        if how == "braces":
+            return braces(value)
         return value.upper() if how == "upper" else value.lower() if how else value
 
     return _FORMAT_PART.sub(part, name_format)
@@ -301,6 +303,9 @@ class Agreement:
     extra: list[str] = field(default_factory=list)
     mismatched: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
+    # Where each extra item was found ("file:line: the line"), for the recipe writer, who may
+    # have seen only excerpts of a big file.
+    extra_at: list[str] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
@@ -327,6 +332,11 @@ def compare(found: list[Fact], expected: list[Fact]) -> Agreement:
     got = {f.key[1]: f for f in found}
     result.missing = sorted(want[k].display for k in want.keys() - got.keys())
     result.extra = sorted(got[k].display for k in got.keys() - want.keys())
+    result.extra_at = sorted(
+        f"{got[k].display}: {e.file}:{e.line}: {e.quote.strip()[:200]}"
+        for k in got.keys() - want.keys()
+        for e in got[k].evidence[:1]
+    )
     for key in sorted(want.keys() & got.keys()):
         if not _reads_alike(got[key].display, want[key].display):
             result.mismatched.append(

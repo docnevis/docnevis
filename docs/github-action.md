@@ -187,7 +187,8 @@ docs repository needs no workflow and no API key.
 The sync state, the stored AI readings and the review decisions live in the docs repository,
 so they move only when its docs pull request is merged. A doc that stays next to the code,
 such as the code repository's README, is mapped with `in: code` and is checked and fixed in
-the same run (reports call it `code:README.md`):
+the same run (reports call it `code:README.md`). `docnevis init --docs` proposes such
+mappings for the docs it finds next to the code:
 
 ```yaml
 docs:

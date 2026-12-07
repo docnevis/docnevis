@@ -160,6 +160,29 @@ def test_learn_gives_up_after_the_last_try() -> None:
     assert not result.accepted and result.attempts == 3
 
 
+def test_learn_shows_a_big_file_as_excerpts_and_says_where_extras_are() -> None:
+    """A big generated file is shown around the expected facts, not whole (each try would
+    cost the whole file); the recipe is still tested on all of it, and a retry names the
+    line of an extra match the writer could not see."""
+    filler = "".join(f"// generated line {i}\n" for i in range(5000))
+    big = (
+        "package v1\n\n// +kubebuilder:object:root=true\ntype Widget struct {}\n"
+        + filler
+        + "// +kubebuilder:object:root=true\ntype WidgetList struct {}\n"
+    )
+    files = {"api/widget_types.go": big, "api/gadget_types.go": GO["api/gadget_types.go"]}
+    bad = GOOD.model_copy(update={"exclude": {}})
+    router, provider = _learner([_answer(bad), _answer(GOOD)])
+    result = learn_recipes(router, "crd", CRD, _expected(), list(files), files.__getitem__)
+    assert result.accepted and result.attempts == 2
+    first = provider.requests[0].messages[0].content
+    assert "type Widget struct" in first and "Excerpts of a 5,007-line file" in first
+    assert "generated line 4000" not in first and "type WidgetList" not in first
+    assert "type Gadget struct" in first  # a small file is shown whole
+    second = provider.requests[1].messages[0].content
+    assert "WidgetList: api/widget_types.go:5006: type WidgetList struct {}" in second
+
+
 # --- reading with recipes ----------------------------------------------------------------
 
 
@@ -269,6 +292,47 @@ def test_recipes_commands(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
     assert "free: recipes or stored readings" in result.output
     result = runner.invoke(cli.app, ["recipes", "learn", str(repo), "--type", "nope"])
     assert result.exit_code == 1 and "unknown fact type" in result.output
+
+
+def test_learn_keeps_the_recipes_accepted_before_the_cost_limit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A learn run that reaches its limit saves what it accepted and lists the rest as not
+    done (exit code 3), so the next run goes on from there instead of paying again."""
+    from docnevis.llm.base import BudgetExceeded
+
+    repo = tmp_path / "repo"
+    for path, text in GO.items():
+        (repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (repo / path).write_text(text)
+    kinds = {"crd": CRD, "other": CRD}
+    (repo / ".docnevis.yml").write_text(dump_config(Config(llm=default_llm(), fact_types=kinds)))
+
+    def model(request: Request) -> dict[str, Any]:
+        return (
+            _answer(GOOD)
+            if request.json_schema and "recipes" in request.json_schema["properties"]
+            else _ai_kinds(request)
+        )
+
+    provider = FakeProvider(is_local=False, data=model)
+    monkeypatch.setattr(
+        cli, "Router", lambda llm, root: Router(llm, root, factory=factory_for(provider))
+    )
+    monkeypatch.setattr(cli, "out", Console(width=200))
+    monkeypatch.setattr(cli, "head_commit", lambda root: None)
+
+    def learn(router: Router, name: str, *args: Any, **kwargs: Any) -> Any:
+        if name == "other":
+            raise BudgetExceeded("cost limit reached: $2.10 spent, limit $2.00")
+        return learn_recipes(router, name, *args, **kwargs)
+
+    monkeypatch.setattr(cli, "learn_recipes", learn)
+    result = CliRunner().invoke(cli.app, ["recipes", "learn", str(repo)])
+    assert result.exit_code == 3, result.output
+    assert "not done this run" in result.output and "cost limit reached" in result.output
+    saved = RecipeBook.load(repo)
+    assert [r.fact_type for r in saved.recipes] == ["crd"]
 
 
 def test_files_checked_to_hold_no_facts_are_read_without_ai(tmp_path: Path) -> None:
@@ -1261,3 +1325,18 @@ def test_a_field_built_from_parts_and_names_that_differ_by_a_space() -> None:
         Recipe(
             fact_type="cmd", glob="*", pattern=r"(?P<name>\w+)", field_formats={"path": "{cmd}"}
         ).compiled()
+
+
+def test_a_recipe_writes_route_parameters_in_braces() -> None:
+    """`router.GET(baseURL+"/:id/zones", ...)` is the route `GET /{id}/zones`, as docs write it."""
+    from docnevis.read.learn import run_recipes
+
+    text = 'router.GET(baseURL+"/:federationContextId/zones", wrapper.GetZones)\n'
+    recipe = Recipe(
+        fact_type="route",
+        glob="server.go",
+        pattern=r'router\.(?P<method>[A-Z]+)\(baseURL\+"(?P<path>[^"]*)"',
+        name_format="{method} {path|braces}",
+    )
+    found, errors = run_recipes([recipe], ["server.go"], {"server.go": text}.__getitem__, ["name"])
+    assert not errors and [f.name for f in found] == ["GET /{federationContextId}/zones"]

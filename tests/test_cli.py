@@ -100,6 +100,51 @@ def test_init_with_ai(sample_repo: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     assert not (sample_repo / ".docnevis.yml").exists()
 
 
+def test_init_maps_the_code_repos_own_docs_with_a_docs_repo(
+    sample_repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With docs in a repository of their own, init also shows the AI the docs kept next to
+    the code (the operator's README), and writes the ones it maps as `in: code`."""
+    docs_repo = tmp_path / "docs-repo"
+    (docs_repo / "docs").mkdir(parents=True)
+    (docs_repo / "README.md").write_text("# Sample docs\n\nThe docs.\n")
+    (docs_repo / "docs/components.md").write_text("# Components\n\nWidget.\n")
+    provider = FakeProvider(
+        is_local=False,
+        data={
+            "fact_types": [
+                {"name": "k8s_resource", "describe": "CRD kinds", "look_in": ["api/**/*.go"]}
+            ],
+            "mappings": [
+                {"docs": "docs/components.md", "facts": ["k8s_resource"], "why": "docs page"},
+                {"docs": "README.md", "facts": ["k8s_resource"], "why": "docs README"},
+                {"docs": "code:README.md", "facts": ["k8s_resource"], "why": "code README"},
+            ],
+        },
+    )
+    monkeypatch.setattr(
+        cli, "Router", lambda llm, root: Router(llm, root, factory=factory_for(provider))
+    )
+    monkeypatch.setattr(init, "ollama_running", lambda base_url="": False)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
+
+    args = ["init", str(sample_repo), "--docs", str(docs_repo), "--docs-repo", "github.com/o/d"]
+    result = runner.invoke(cli.app, [*args, "--yes", "--no-workflow"])
+    assert result.exit_code == 0, result.output
+    assert "## code:README.md" in provider.requests[0].messages[-1].content
+    assert "## code:docs/components.md" in provider.requests[0].messages[-1].content
+    text = (sample_repo / ".docnevis.yml").read_text()
+    # Each README gets its own reason, though both are README.md.
+    assert "# code README\n- docs: README.md\n  in: code\n" in text
+    assert "# docs README\n- docs: README.md\n  facts:" in text
+    config = load_config(sample_repo / ".docnevis.yml")
+    assert [(m.docs, m.in_repo) for m in config.mappings] == [
+        ("docs/components.md", "docs"),
+        ("README.md", "docs"),
+        ("README.md", "code"),
+    ]
+
+
 def test_init_rejects_bad_claude_choice(sample_repo: Path) -> None:
     result = runner.invoke(cli.app, ["init", str(sample_repo), "--claude", "maybe"])
     assert result.exit_code == 1 and "--claude" in result.output

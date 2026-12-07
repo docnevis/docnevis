@@ -129,6 +129,11 @@ def check(name: str, quote: str, line: int, lines: list[str]) -> Checked | str:
         # Quotes are kept (readings.json in the docs repo) and shown (PR summaries): never
         # with a secret in them.
         return Checked(line=start, quote=_squash(redact(quote)[0]))
+    nested = _nested_key(name, lines, start - 1, start - 1 + span)
+    if nested is not None:
+        return Checked(line=nested, quote=_squash(redact(lines[nested - 1])[0]))
+    if route_on_line(name, quote) or _prefixed_literal(name, quote, lines):
+        return Checked(line=start, quote=_squash(redact(quote)[0]))
     longer = part_of_longer_word(name, quote)
     if longer is not None:
         return f"name {name!r} is only part of {longer!r} in the quote"
@@ -158,3 +163,98 @@ def _defined_below(name: str, quote: str, lines: list[str], after: int) -> int |
         # The first line of code below: it must be the item's own definition.
         return i + 1 if has_whole_name(name, text) else None
     return None
+
+
+# A key in an indented file (YAML, pretty-printed JSON): `  tag: v1`, `- name: x`, `"tag": 1`.
+_KEY = re.compile(r"""^(\s*)(?:-\s+)?["']?([\w.-]+)["']?\s*:(?:\s|$)""")
+
+
+def spells_nested_key(name: str, text: str) -> bool:
+    """Whether an indented file (a Helm values.yaml) has the dotted key, also as a key left
+    commented out (`# nodePort: 30081`): how such files show an optional value."""
+    lines = text.split("\n")
+    return _nested_key(name, lines, 0, len(lines), commented=True) is not None
+
+
+def _nested_key(
+    name: str, lines: list[str], first: int, end: int, *, commented: bool = False
+) -> int | None:
+    """1-based line in [first, end) whose key is the last part of a dotted name
+    (`federation.image.tag`) and whose enclosing keys, by indentation, are the earlier parts
+    from the top of the file: how YAML and JSON write a nested key, which no single line
+    holds. With `commented`, the key's own line may be commented out."""
+    parts = name.strip(" `").split(".")
+    if len(parts) < 2 or not all(parts):
+        return None
+    for i in range(first, min(end, len(lines))):
+        line = lines[i]
+        if commented:
+            line = re.sub(r"^(\s*)#\s?", r"\1", line)
+        m = _KEY.match(line)
+        if m is None or m.group(2) != parts[-1]:
+            continue
+        path, indent = [parts[-1]], len(m.group(1))
+        for j in range(i - 1, -1, -1):
+            if indent == 0:
+                break
+            up = _KEY.match(lines[j])
+            if up is None or len(up.group(1)) >= indent:
+                continue
+            # A key with a value on its own line is a leaf, not a section above this one.
+            if lines[j].split(":", 1)[1].strip() not in ("", "{"):
+                return None
+            path.insert(0, up.group(2))
+            indent = len(up.group(1))
+        if indent == 0 and path == parts:
+            return i + 1
+    return None
+
+
+# A path parameter as frameworks write it: `:id` (Express, Gin, echo), `<id>` or `<int:id>`
+# (Flask), `{id}` (OpenAPI, FastAPI, Spring); names may have dashes (`:subs-id`).
+_PARAM = re.compile(r":(\w[\w-]*)|<(?:\w+:)?(\w[\w-]*)>|\{(\w[\w-]*)\}")
+
+
+def braces(path: str) -> str:
+    """A route path with its parameters written `{id}`, as OpenAPI and most docs do."""
+    return _PARAM.sub(lambda m: "{" + (m.group(1) or m.group(2) or m.group(3)) + "}", path)
+
+
+ROUTE_METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS")
+_ROUTE = re.compile(rf"^({'|'.join(ROUTE_METHODS)})\s+(/\S*)$", re.IGNORECASE)
+_LITERAL = re.compile(r"""(["'`])([^"'`\n]*)\1""")
+
+
+def route_on_line(name: str, text: str) -> bool:
+    """Whether a route named `METHOD /path` is registered in the text: the method as a word
+    (`router.POST(`, `@app.get(`, `methods=["PUT"]`) and the path as a string literal, its
+    parameters written in any framework's way (`:id`, `<int:id>`, `{id}`). The code often
+    registers it with a prefix variable between the two (`router.POST(baseURL+"/partner"`)."""
+    m = _ROUTE.match(name.strip(" `"))
+    if m is None:
+        return False
+    method, path = m.group(1), braces(m.group(2))
+    if not re.search(rf"(?<![A-Za-z]){method}(?![A-Za-z])", text, re.IGNORECASE):
+        return False
+    return any(braces(lit.group(2)) == path for lit in _LITERAL.finditer(text))
+
+
+def _prefixed_literal(name: str, quote: str, lines: list[str]) -> bool:
+    """Whether the name is a string literal of the quoted line after a prefix that is a whole
+    string literal of the same file, joined by `/`, `.`, `:`, `-` or `_`: a label key the code
+    builds as prefix + "/" + key (`opg.ewbi.katalis.com/id` from "opg.ewbi.katalis.com" and
+    `idLabel labelKey = "id"`)."""
+    bare = name.strip(" `")
+    file_literals: set[str] | None = None
+    for lit in _LITERAL.finditer(quote):
+        tail = lit.group(2)
+        if not tail or not bare.endswith(tail) or len(bare) <= len(tail) + 1:
+            continue
+        sep = bare[-len(tail) - 1]
+        if sep not in "/.:-_":
+            continue
+        if file_literals is None:
+            file_literals = {m.group(2) for line in lines for m in _LITERAL.finditer(line)}
+        if bare[: -len(tail) - 1] in file_literals:
+            return True
+    return False

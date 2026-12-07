@@ -32,7 +32,7 @@ from docnevis.textfile import write_text
 
 ClaudeChoice = Literal["auto", "api", "none"]
 
-PROMPT_VERSION = "init-v10"
+PROMPT_VERSION = "init-v11"
 KEY_FILES = (
     "README.md",
     "README.rst",
@@ -118,7 +118,10 @@ _FACT_TYPE_RULES = """\
      item is named: as users write it in docs and on the command line (a flag as `--fail-on`,
      not the parameter or variable that holds it; a route as `GET /books`; a setting by the
      key written in the config file).
-   - fields: the attributes to record for each fact (always include "name").
+   - fields: the attributes to record for each fact (always include "name"). Something
+     docs name on its own (in a list, a tree, a table row or a heading of its own), such as
+     the controller that reconciles each resource, is a kind of its own with its own
+     look_in, not a field of another kind: only items can be listed, generated and checked.
    - field_help: for each field whose meaning the name does not make clear, what to record
      (e.g. field "kind", meaning "target or variable"; field "default", meaning "the value
      used when the user sets nothing"). Leave out obvious fields.
@@ -143,7 +146,9 @@ _FACT_TYPE_RULES = """\
 
 _MAPPING_RULES = """\
    For each documentation file that describes some fact types, list them. Use doc paths
-   exactly as shown. Skip docs that describe none.
+   exactly as shown. Skip docs that describe none. A path that starts with `code:` is a
+   doc kept in the code repository (the other docs are in a repository of their own), such
+   as the code's README: map it like the others.
    - why: one short sentence."""
 
 SYSTEM = f"""{_INTRO}
@@ -639,13 +644,19 @@ def _with_reasons(text: str, why: dict[str, str]) -> str:
     mapping (`- docs: path`) or a generated section (`- id: region`)."""
     out: list[str] = []
     section = ""
-    for line in text.split("\n"):
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
         if line and not line.startswith(" "):
             section = line.split(":", 1)[0]
         if section == "fact_types" and (m := re.match(r"^  ([A-Za-z0-9_]+):\s*$", line)):
             out += _comment("  ", why.get(m.group(1), ""))
         elif m := re.match(r"^(\s*)- docs: (.+?)\s*$", line):
-            out += _comment(m.group(1), why.get(m.group(2).strip("'\""), ""))
+            path = m.group(2).strip("'\"")
+            # A doc kept in the code repository (`in: code` on the next line) is named
+            # "code:<path>" while init runs.
+            if i + 1 < len(lines) and re.match(r"^\s+in: code\s*$", lines[i + 1]):
+                path = CODE_PREFIX + path
+            out += _comment(m.group(1), why.get(path, ""))
         elif m := re.match(r"^(\s*)- id: (.+?)\s*$", line):
             out += _comment(m.group(1), why.get("#" + m.group(2).strip("'\""), ""))
         out.append(line)
@@ -662,6 +673,16 @@ def docs_inventory(code: Inventory, docs_path: Path | None) -> Inventory:
     if docs_path is None or docs_path.resolve() == code.root:
         return code
     return Inventory.scan(docs_path, code.settings)
+
+
+def init_docs(code: Inventory, docs_path: Path | None) -> Inventory:
+    """The docs `init` may map: with docs in a repository of their own, also the docs kept
+    next to the code (its README, a docs folder), named "code:<path>" and written to the
+    config as `in: code` mappings."""
+    docs = docs_inventory(code, docs_path)
+    if docs.root == code.root:
+        return docs
+    return DocsView.join(docs, code, human_docs(code), CODE_PREFIX)
 
 
 def docs_view(config: Config, code: Inventory, docs_path: Path | None) -> tuple[Config, Inventory]:

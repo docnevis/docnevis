@@ -78,9 +78,9 @@ from docnevis.init import (
     ClaudeChoice,
     Proposal,
     detect_llm,
-    docs_inventory,
     docs_view,
     guess_docs_root,
+    init_docs,
     make_config,
     propose,
     render,
@@ -118,6 +118,7 @@ from docnevis.read.run import FACTS_FILE, ReadError, read_repo
 from docnevis.refresh import Refresh
 from docnevis.repo import (
     DEFAULT_DOC_EXTENSIONS,
+    DocsView,
     GitError,
     Inventory,
     Overlay,
@@ -421,7 +422,7 @@ def init(
             doc_include=doc_include or [],
         )
         code_inv = Inventory.scan(repo, settings)
-        docs_inv = docs_inventory(code_inv, docs)
+        docs_inv = init_docs(code_inv, docs)
         _report_too_big(code_inv, docs_inv)
         if docs_repo is None:
             docs_repo = "." if docs is None else str(docs)
@@ -622,7 +623,8 @@ def _keep_old_sections(target: Path, proposal: Proposal, docs: Inventory) -> lis
     except ConfigError:
         return []
     kept: list[str] = []
-    for mapping in old.mappings:
+    # Docs in a repository of their own: those kept next to the code are named "code:...".
+    for mapping in (old.with_code_docs() if isinstance(docs, DocsView) else old).mappings:
         if not mapping.managed or mapping.docs not in set(docs.docs()):
             continue
         regions, problems = find_regions(docs.read(mapping.docs).split("\n"))
@@ -2058,6 +2060,9 @@ def _scope_of(ft: FactType, code: Inventory) -> Callable[[str], str] | None:
     return Packages(set(code.files), code.read).of
 
 
+NOT_DONE = "[yellow]not done this run[/yellow]"
+
+
 @recipes_app.command("learn")
 def recipes_learn(
     repo: RepoArg = Path("."),
@@ -2074,29 +2079,43 @@ def recipes_learn(
         out.print(
             f"Reading the code with [bold]{router.route('read').model}[/bold] as the reference..."
         )
-        facts = _reference_facts(repo, config, types, router, code_inv)
+        try:
+            facts = _reference_facts(repo, config, types, router, code_inv)
+        except BudgetExceeded as e:
+            out.print(f"[red]Stopped at the run's limit while reading the code:[/red] {esc(e)}")
+            raise _learn_stopped(router, started) from e
         book = RecipeBook.load(repo)
         out.print(f"Writing recipes with [bold]{esc(router.route('rules').model)}[/bold]...")
         table = Table(title="Recipes")
         for col in ("fact type", "facts", "tries", "result"):
             table.add_column(col)
         accepted = dropped = 0
+        stopped = ""
         for name in types:
             expected = facts.of_type(name)
+            if stopped:
+                table.add_row(esc(name), str(len(expected)), "-", NOT_DONE)
+                continue
             if not expected:
                 table.add_row(esc(name), "0", "-", "[dim]no facts found; nothing to learn[/dim]")
                 continue
-            result = learn_recipes(
-                router,
-                name,
-                config.fact_types[name],
-                expected,
-                code_inv.matching(config.fact_types[name].look_in),
-                code_inv.read,
-                commit=head_commit(repo),
-                attempts=attempts,
-                scope_of=_scope_of(config.fact_types[name], code_inv),
-            )
+            try:
+                result = learn_recipes(
+                    router,
+                    name,
+                    config.fact_types[name],
+                    expected,
+                    code_inv.matching(config.fact_types[name].look_in),
+                    code_inv.read,
+                    commit=head_commit(repo),
+                    attempts=attempts,
+                    scope_of=_scope_of(config.fact_types[name], code_inv),
+                )
+            except BudgetExceeded as e:
+                # The recipes accepted so far are saved; the rest wait for the next run.
+                stopped = str(e)
+                table.add_row(esc(name), str(len(expected)), "-", NOT_DONE)
+                continue
             if result.accepted:
                 book.replace_type(name, result.recipes, result.no_facts)
                 accepted += 1
@@ -2118,11 +2137,29 @@ def recipes_learn(
             out.print(f"Saved {saved}. Those fact types are now read without AI.")
         else:
             out.print(f"Saved {saved}.")
+    if stopped:
+        out.print(f"[red]Stopped at the run's limit:[/red] {esc(stopped)}")
+        raise _learn_stopped(router, started)
+    _learn_spent(router, started)
+
+
+def _learn_spent(router: Router, started: float) -> None:
     spent = router.budget.spent
     out.print(
         f"[dim]{router.log.calls} AI calls ({_from_cache(router.log)}), "
         f"${spent.cost_usd:.4f}, {time.monotonic() - started:.0f}s.[/dim]"
     )
+
+
+def _learn_stopped(router: Router, started: float) -> typer.Exit:
+    """`recipes learn` stopped at the cost or token limit: what it paid for is cached, so
+    running it again (with a higher limit) continues where it stopped."""
+    out.print(
+        "The answers so far are saved: raise llm.budget.max_usd_per_run in .docnevis.yml "
+        "(or learn fewer kinds with --type) and run `docnevis recipes learn` again to go on."
+    )
+    _learn_spent(router, started)
+    return typer.Exit(STOPPED_EXIT)
 
 
 def _earlier_recipes(

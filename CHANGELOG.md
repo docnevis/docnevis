@@ -3,6 +3,25 @@
 What changed in each release of DocNevis. Versions follow the rules in
 [docs/development.md](docs/development.md#versions-and-releases).
 
+## Unreleased
+
+- With the docs in their own repository, `init` also maps the docs kept next to the code (its
+  README, a docs folder) as `in: code`; before, it never looked at them.
+- `init` makes something docs name on their own (a resource's controller) a kind of its own,
+  not a field of another kind, so its lists and trees can be generated and checked.
+- Names the code builds from parts are read as users write them: a route `POST /{id}/zones`
+  registered as `router.POST(baseURL+"/:id/zones")`, a nested Helm value
+  `federation.image.tag`, a label `example.com/id` joined from a prefix constant. Their proof
+  was refused before, so the AI fell back to code identifiers (`CreateFederation`, `idLabel`)
+  and kept only the first key of each YAML section. Recipes write route parameters as `{id}`
+  (`{path|braces}`), and a doc's `{fcid}` is the route's `{federationContextId}`.
+- A key left commented out in a values file (`# nodePort: 30081`, an optional value) is not
+  "not in the code" when docs `--set` it.
+- `recipes learn` keeps the recipes it accepted when it reaches the cost limit, lists the
+  rest as not done and exits with code `3`; before, it saved nothing.
+- `recipes learn` shows a big file (generated code) as excerpts around the expected items,
+  and a retry says where any extra match is: each try cost the whole file before.
+
 ## 0.1.3
 
 - The single program's help says `Usage: docnevis ...` (it said `Usage: -c ...`, as the

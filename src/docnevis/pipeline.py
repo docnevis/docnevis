@@ -36,7 +36,7 @@ from docnevis.llm.router import Router
 from docnevis.managed import DocUpdate, update_doc
 from docnevis.read.claims import ClaimSet, read_claims
 from docnevis.read.code import ProgressFn, ReadReport
-from docnevis.read.evidence import exact_name
+from docnevis.read.evidence import exact_name, spells_nested_key
 from docnevis.read.facts import FactSet
 from docnevis.read.readings import Readings
 from docnevis.read.recipes import RECIPES_FILE
@@ -267,7 +267,7 @@ def run_check(
         for path in code.matching(ft.look_in):
             if path not in texts:
                 texts[path] = code.read(path)
-            if exact_name(name, texts[path]):
+            if exact_name(name, texts[path]) or spells_nested_key(name, texts[path]):
                 return True
         return False
 

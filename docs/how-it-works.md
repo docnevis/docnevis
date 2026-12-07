@@ -25,8 +25,11 @@ code change ──▶ read the code into facts ──▶ read what the docs say 
 Each kind of item has a description and the files to look in. The `read` model reads one file
 (or one part of a big file) at a time and must answer in a fixed format, with the file, line
 and quote of every item. DocNevis checks each quote: it must be in the file, near that line,
-with the item's name as whole words. A fact that fails gets one retry with the reason, and is
-dropped if it fails again.
+with the item's name as whole words. Names the code builds from parts are proved by their
+parts: a route `GET /{id}/zones` by its method and its path literal in any parameter syntax
+(`"/:id/zones"`), a nested key `federation.image.tag` by the keys that enclose `tag:` in a
+YAML or JSON file, and a key joined to a prefix (`example.com/id`) by both string literals of
+the file. A fact that fails gets one retry with the reason, and is dropped if it fails again.
 
 Big files are read in parts of whole lines that overlap by 10 lines; a line longer than a part
 (minified code, one-line JSON) is cut into pieces. An item seen in two parts takes its values
@@ -47,8 +50,9 @@ without AI: free, instant and the same every time.
 - **Names as users write them.** A rule can build a name from parts (Express's
   `app.get("/books")` is the route `GET /books`, with `name_format: "{method|upper} {path}"`)
   or write it as users type it (clap's `ShowStats` is the subcommand `show-stats`, with
-  `"{name|kebab}"`), and other fields the same way (`field_formats`). A rule's names must read
-  like the AI's: only case, dashes, underscores and spacing may differ.
+  `"{name|kebab}"`; `"{path|braces}"` writes Express's or Flask's `:id` and `<int:id>` as
+  `{id}`), and other fields the same way (`field_formats`). A rule's names must read like the
+  AI's: only case, dashes, underscores and spacing may differ.
 - **Paths in values** are written from the repository root (a re-export's `./task.js` is
   written as the path of that file from the root), so a column never mixes two styles.
 - **Files that add nothing** (a module whose names an index file re-exports) are recorded, so

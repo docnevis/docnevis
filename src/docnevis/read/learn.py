@@ -16,9 +16,15 @@ from docnevis.read.code import TextSource
 from docnevis.read.facts import Fact
 from docnevis.read.recipes import Agreement, Recipe, RecipeError, apply_recipes, compare
 
-PROMPT_VERSION = "recipes-v4"
+PROMPT_VERSION = "recipes-v6"
 MAX_ATTEMPTS = 3
 PROMPT_MARGIN_TOKENS = 4_000
+# A file bigger than this (often generated code) is shown as excerpts around the expected
+# facts: the recipe is still tested on the whole file, and a retry says where any extra
+# match is. Showing all of it would make every try cost the whole file.
+EXCERPT_OVER_TOKENS = 12_000
+EXCERPT_BEFORE, EXCERPT_AFTER = 12, 8
+EXCERPT_HEAD = 30
 
 SYSTEM = """\
 You write search rules ("recipes") for DocNevis. A recipe finds facts of one kind in source
@@ -33,10 +39,11 @@ A recipe has:
 - exclude: optional list of {{field, pattern}}; a match is dropped when that field fully
   matches the pattern (for example name ending in "List").
 - name_format: optional; when the code writes a name in parts, the name built from captured
-  groups, `{{group}}` or `{{group|upper}}` / `{{group|lower}}` / `{{group|kebab}}`:
-  "{{method|upper}} {{path}}" for `app.get("/books", ...)`, the route GET /books; "{{name|kebab}}"
-  for a command written ShowStats in the code and show-stats on the command line. Then no
-  (?P<name>...) group is needed.
+  groups, `{{group}}` or `{{group|upper}}` / `{{group|lower}}` / `{{group|kebab}}` /
+  `{{group|braces}}`: "{{method|upper}} {{path}}" for `app.get("/books", ...)`, the route
+  GET /books; "{{name|kebab}}" for a command written ShowStats in the code and show-stats on
+  the command line; "{{path|braces}}" writes path parameters `:id` or `<int:id>` as `{{id}}`.
+  Then no (?P<name>...) group is needed.
   Leave it empty when one group captures the name as the expected facts write it.
 - field_formats: optional list of {{field, format}}: a field built from captured groups the
   same way, when the code writes it in parts ("{{group}} {{cmd}}" for a subcommand's
@@ -189,11 +196,17 @@ def _prompt(
         f"Expected facts ({len(expected)}):\n{json.dumps(facts, indent=1)}\n"
     )
     used = estimate_tokens(head)
-    with_facts = {e.file for f in expected for e in f.evidence}
+    lines_of: dict[str, set[int]] = {}
+    for f in expected:
+        for e in f.evidence:
+            lines_of.setdefault(e.file, set()).add(e.line)
+    with_facts = set(lines_of)
     ordered = [p for p in files if p in with_facts] + [p for p in files if p not in with_facts]
     shown = []
     for path in ordered:
         text = text_of(path)
+        if estimate_tokens(text) > EXCERPT_OVER_TOKENS:
+            text = _excerpts(text, lines_of.get(path, set()))
         cost = estimate_tokens(text) + 50
         if used + cost > budget:
             continue
@@ -201,6 +214,31 @@ def _prompt(
         used += cost
     note = "" if len(shown) == len(files) else f"\n({len(files) - len(shown)} files not shown.)"
     return head + "\nFile contents:\n\n" + "\n\n".join(shown) + note
+
+
+def _excerpts(text: str, lines: set[int]) -> str:
+    """A big file as its first lines and the lines around the expected facts, each part
+    under the line numbers it has in the file."""
+    all_lines = text.split("\n")
+    total = len(all_lines)
+    keep = set(range(1, min(EXCERPT_HEAD, total) + 1))
+    for line in lines:
+        keep |= set(range(max(1, line - EXCERPT_BEFORE), min(total, line + EXCERPT_AFTER) + 1))
+    runs: list[list[int]] = []
+    for n in sorted(keep):
+        if runs and n == runs[-1][1] + 1:
+            runs[-1][1] = n
+        else:
+            runs.append([n, n])
+    return (
+        f"(Excerpts of a {total:,}-line file: its first lines and the lines around the "
+        "expected facts. Recipes are tested on the whole file.)\n"
+        + "\n".join(_part(all_lines, start, end) for start, end in runs)
+    )
+
+
+def _part(lines: list[str], start: int, end: int) -> str:
+    return f"[lines {start}-{end}]\n" + "\n".join(lines[start - 1 : end])
 
 
 @dataclass
@@ -287,8 +325,13 @@ def learn_recipes(
             ],
             indent=1,
         )
+        where = (
+            "\nWhere the extra items were found:\n" + "\n".join(agreement.extra_at[:30])
+            if agreement.extra_at
+            else ""
+        )
         feedback = (
             f"\n\nAttempt {attempt} failed the test.\nYour recipes:\n{tried}\n"
-            f"Result: {agreement.summary()}\nFix the recipes and answer again."
+            f"Result: {agreement.summary()}{where}\nFix the recipes and answer again."
         )
     return last

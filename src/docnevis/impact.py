@@ -25,6 +25,7 @@ from docnevis.docformat import (
 from docnevis.managed import BEGIN, END, DocUpdate, find_regions
 from docnevis.outline import headings, is_item_heading, without_section
 from docnevis.read.claims import Claim, ClaimSet, exact_mentions
+from docnevis.read.evidence import ROUTE_METHODS, braces
 from docnevis.read.facts import (
     Fact,
     FactChange,
@@ -242,7 +243,22 @@ _QUERY = re.compile(r"(?<=[\w/}])\?[^\s`]*$")
 def _match_name(name: str, facts: list[Fact]) -> Fact | None:
     if "/" in name and _QUERY.search(name.strip(" `")):
         return _match_name(_QUERY.sub("", name.strip(" `")), facts)
-    return _match_plain(name, facts)
+    found = _match_plain(name, facts)
+    if found is None and (shape := _route_shape(name)) is not None:
+        # Docs name path parameters as they like (`{fcid}` for `{federationContextId}`,
+        # `:id`): the one route of that method and path shape.
+        same = [f for f in facts if _route_shape(f.name) == shape]
+        if len(same) == 1:
+            return same[0]
+    return found
+
+
+def _route_shape(name: str) -> str | None:
+    """`GET /{fcid}/zones/{zoneId}` as `GET /{}/zones/{}`; None for a name that is no route."""
+    m = re.match(r"^([A-Za-z]+)\s+(/\S*)$", name.strip(" `"))
+    if m is None or m.group(1).upper() not in ROUTE_METHODS:
+        return None
+    return m.group(1).upper() + " " + re.sub(r"\{[\w-]*\}", "{}", braces(m.group(2)))
 
 
 def _match_plain(name: str, facts: list[Fact]) -> Fact | None:

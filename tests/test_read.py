@@ -599,3 +599,19 @@ def test_a_typescript_import_names_its_source_file() -> None:
     assert resolve("./view.js", "src/index.ts", files) == "src/view.tsx"
     assert resolve("./x.mjs", "src/index.ts", files) == "src/x.mts"
     assert resolve("./gone.js", "src/index.ts", files) is None
+
+
+def test_a_new_reading_prompt_does_not_reword_stored_values(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Stored values are tied to how they were asked; a change to the reading prompt alone
+    must not ask them again (that would reword every AI-written table value)."""
+    from docnevis.config import FactType
+    from docnevis.read import code
+
+    ft = FactType(describe="CLI commands", fields=["name", "description"], look_in=["*.py"])
+    before = code._how_asked(ft)
+    monkeypatch.setattr(code, "PROMPT_VERSION", "read-code-v999")
+    assert code._how_asked(ft) == before
+    monkeypatch.setattr(code, "FILL_PROMPT_VERSION", "fill-fields-v999")
+    assert code._how_asked(ft) != before

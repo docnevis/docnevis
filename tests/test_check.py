@@ -1425,3 +1425,18 @@ def test_a_negated_flag_after_its_command_is_that_flag() -> None:
     assert match_fact("init --no-local", known).name == "init --local"
     assert match_fact("--no-local", known).name == "init --local"
     assert match_fact("init --no-such-flag", known) is None
+
+
+def test_a_doc_route_with_other_parameter_names_is_the_route_of_that_shape() -> None:
+    """Docs shorten path parameters (`{fcid}` for `{federationContextId}`): still that route,
+    when one route of that method has that shape."""
+    from docnevis.impact import match_fact
+    from docnevis.read.facts import Fact
+
+    routes = [
+        Fact("api_route", n, {"name": n}, [])
+        for n in ("GET /{federationContextId}/zones/{zoneId}", "POST /{federationContextId}/zones")
+    ]
+    assert match_fact("GET /{fcid}/zones/{zoneId}", routes) is routes[0]
+    assert match_fact("GET /:fcid/zones/:zone", routes) is routes[0]
+    assert match_fact("DELETE /{fcid}/zones/{zoneId}", routes) is None

@@ -465,9 +465,12 @@ def dump_config(config: Config) -> str:
     defaults are documented in docs/configuration.md), and its version first."""
     data: dict[str, Any] = {"version": config.version}
     data.update(config.model_dump(mode="json", exclude_defaults=True, by_alias=True))
-    for mapping in data.get("mappings", []):
+    for i, mapping in enumerate(data.get("mappings", [])):
         if mapping["docs"].startswith(CODE_PREFIX):  # named so for one run, stored plainly
-            mapping["docs"], mapping["in"] = mapping["docs"][len(CODE_PREFIX) :], "code"
+            mapping.pop("in", None)
+            rest = {k: v for k, v in mapping.items() if k != "docs"}
+            data["mappings"][i] = {"docs": mapping["docs"][len(CODE_PREFIX) :], "in": "code"}
+            data["mappings"][i].update(rest)
     return yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=100)
 
 

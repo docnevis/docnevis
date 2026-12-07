@@ -34,7 +34,11 @@ from docnevis.refresh import Refresh
 from docnevis.repo import glob_match
 from docnevis.write.grounding import commentary, ungrounded_links, words
 
-PROMPT_VERSION = "read-code-v5"
+PROMPT_VERSION = "read-code-v6"
+# The reading prompt version stored values were first asked under: part of every value's
+# fingerprint. Frozen, so a change to the reading prompt does not reword every AI-written
+# table value (values are asked by the fill prompt, FILL_PROMPT_VERSION).
+VALUES_READ_VERSION = "read-code-v5"
 # Room kept free in each request for the instructions and the request framing.
 INSTRUCTION_TOKENS = 1_500
 
@@ -48,7 +52,9 @@ Fields to fill: {fields}
 Rules:
 - Report every {name} that the shown lines define, and nothing else. If there is none,
   return an empty list.
-- fields.name: the exact identifier as written in the code, complete (not a shortened form).
+- fields.name: the item's complete name, written as "What to find" says (a route as
+  `GET /books/{{id}}`, a key by its full dotted path); when it says nothing about names,
+  the exact identifier as written in the code. Never a shortened form.
 - fields: copy values from the code. Write names as plain identifiers, without package or
   module prefixes and without punctuation (write Widget, not v1.Widget or &Widget{{}}).
 - When the item has no such thing (a command that takes no arguments), write "none". When
@@ -57,7 +63,9 @@ Rules:
   string only when the shown lines do not say.
 - line: the line number from the left margin where the fact is defined.
 - quote: copy one line (or a few consecutive lines) exactly as written, without the line
-  number and the "|" margin. The quote must contain the fact's name.
+  number and the "|" margin. The quote must contain the fact's name, or the line where
+  its last part is written when the code builds the name from parts (a route's method and
+  path, a key under its parent keys, a constant joined to a prefix).
 - Do not guess. Report only what the shown lines prove."""
 
 ProgressFn = Callable[[int, int, str], None]
@@ -862,7 +870,7 @@ def clean_value(value: str, shown: str | None = None) -> str:
 
 def _how_asked(fact_type: FactType) -> str:
     return digest(
-        PROMPT_VERSION,
+        VALUES_READ_VERSION,
         FILL_PROMPT_VERSION,
         fact_type.describe,
         *(f"{k}={v}" for k, v in sorted(fact_type.field_help.items())),
