@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -307,3 +308,14 @@ def test_text_from_the_code_is_shown_as_it_is(monkeypatch: pytest.MonkeyPatch) -
     text = console.export_text()
     assert "Each `#[arg(...)]` field is a flag" in text and "src/[a-z]*.rs" in text
     assert "a [/bold] note with [red]brackets[/red]" in text
+
+
+def test_help_names_docnevis_however_python_was_started(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # The single program (PyApp) starts Python with `-c`, and help said "Usage: -c [OPTIONS]".
+    monkeypatch.setattr(sys, "argv", ["-c", "--help"])
+    with pytest.raises(SystemExit) as done:
+        cli.entry()
+    assert done.value.code in (0, None)
+    assert "Usage: docnevis" in capsys.readouterr().out

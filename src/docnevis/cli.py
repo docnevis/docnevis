@@ -207,7 +207,9 @@ def entry() -> None:
     error no command expected (DOCNEVIS_DEBUG=1 shows the traceback)."""
     _printable_output()
     try:
-        app()
+        # Named, not taken from argv[0]: the single program starts Python with `-c`, which
+        # would show as "Usage: -c" in every help text.
+        app(prog_name="docnevis")
     except KeyboardInterrupt:
         err.print("\nStopped. The AI answers received so far are saved; running again reuses them.")
         sys.exit(130)

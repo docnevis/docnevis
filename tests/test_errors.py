@@ -16,7 +16,7 @@ from docnevis.llm.plugins import PluginError
 def test_unexpected_errors_are_a_message_not_a_traceback(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    def broken() -> None:
+    def broken(**kwargs: object) -> None:
         raise KeyError("x")
 
     monkeypatch.setattr(cli, "app", broken)
@@ -39,7 +39,7 @@ def test_known_errors_keep_their_own_words() -> None:
 def test_ctrl_c_says_the_answers_are_kept(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    def interrupted() -> None:
+    def interrupted(**kwargs: object) -> None:
         raise KeyboardInterrupt
 
     monkeypatch.setattr(cli, "app", interrupted)
