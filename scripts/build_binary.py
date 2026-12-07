@@ -4,7 +4,7 @@ A Python build for the target (python-build-standalone) gets DocNevis's wheel an
 dependencies installed into it; PyApp wraps that in a single executable, which unpacks it on
 its first run and needs no network. The release workflow runs this once per target:
 
-    uv run --no-project python scripts/build_binary.py --wheel dist/docnevis-0.1.2-py3-none-any.whl
+    uv run --no-project python scripts/build_binary.py --wheel dist/docnevis-0.1.3-py3-none-any.whl
 """
 
 from __future__ import annotations

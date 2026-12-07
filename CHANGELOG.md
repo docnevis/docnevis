@@ -3,8 +3,10 @@
 What changed in each release of DocNevis. Versions follow the rules in
 [docs/development.md](docs/development.md#versions-and-releases).
 
-## Unreleased
+## 0.1.3
 
+- The single program's help says `Usage: docnevis ...` (it said `Usage: -c ...`, as the
+  program starts Python with `-c`).
 - With the docs in their own repository, the docs repository's pull request no longer
   claims the docs for AI agents it does not hold: it points to the code repository's pull
   request, where they are.

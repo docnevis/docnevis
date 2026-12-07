@@ -2,7 +2,7 @@
 #
 #   powershell -ExecutionPolicy ByPass -c "irm https://docnevis.dev/install.ps1 | iex"
 #
-# $env:DOCNEVIS_VERSION = "0.1.2" picks a release (default: the latest);
+# $env:DOCNEVIS_VERSION = "0.1.3" picks a release (default: the latest);
 # $env:DOCNEVIS_INSTALL_DIR the folder (default: %LOCALAPPDATA%\Programs\docnevis).
 # Running it again updates DocNevis.
 $ErrorActionPreference = "Stop"

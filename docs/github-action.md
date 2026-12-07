@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # needed to compare a pull request with its base
-      - uses: docnevis/docnevis@v0.1.2
+      - uses: docnevis/docnevis@v0.1.3
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:
@@ -68,7 +68,7 @@ overwrites another workflow of the same name.
 
 Each release of DocNevis has one tag, `vX.Y.Z`: the same version as on PyPI and in
 [CHANGELOG.md](../CHANGELOG.md). A tag never moves, so a workflow runs exactly the DocNevis it
-names; `init` writes the release it is itself (`docnevis/docnevis@v0.1.2`).
+names; `init` writes the release it is itself (`docnevis/docnevis@v0.1.3`).
 
 New releases come to you as pull requests. With this in `.github/dependabot.yml` (`init` adds
 it to a repository without one), Dependabot opens a small pull request when a new release comes
@@ -169,7 +169,7 @@ personal token (`docs-token`).
 ## Docs in a separate repository
 
 ```yaml
-      - uses: docnevis/docnevis@v0.1.2
+      - uses: docnevis/docnevis@v0.1.3
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         with:
