@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -318,4 +319,6 @@ def test_help_names_docnevis_however_python_was_started(
     with pytest.raises(SystemExit) as done:
         cli.entry()
     assert done.value.code in (0, None)
-    assert "Usage: docnevis" in capsys.readouterr().out
+    # GitHub's runners show the help in color: compare the text without the color codes.
+    plain = re.sub(r"\x1b\[[0-9;]*m", "", capsys.readouterr().out)
+    assert "Usage: docnevis" in plain
