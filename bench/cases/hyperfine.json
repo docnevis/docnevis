@@ -1,0 +1,34 @@
+{
+  "repo": "hyperfine",
+  "cases": [
+    {
+      "name": "PATH",
+      "doc": "README.md",
+      "change": "5b755f9fa8dd7d87bbc2a7c55f218448078bcab1",
+      "fix": "9b97116caa370ee135f24f3be964e703d107c274",
+      "commits_between": 963,
+      "change_subject": "Add appveyor CI",
+      "fix_subject": "Clarify that the default Unix shell is found through PATH",
+      "skip": "an environment variable of the CI setup, not one hyperfine defines"
+    },
+    {
+      "name": "--parameter-step-size",
+      "doc": "README.md",
+      "change": "ef523e1fb0cd462f4472812200061e34fef7a6a2",
+      "fix": "9e534922cce015764a95a0cfc63a2866183b9362",
+      "commits_between": 4,
+      "change_subject": "Improve StepRequired error message",
+      "fix_subject": "Add '--parameter-step-size' to README"
+    },
+    {
+      "name": "--parameter-scan",
+      "doc": "README.md",
+      "change": "07f142528ea38ddda20fcbde2b9fad7cc23aa17a",
+      "fix": "fdc4c655d333a989450586dfc2aea892fbcccc1d",
+      "commits_between": 4,
+      "change_subject": "Rename parameter to '--parameter-scan'",
+      "fix_subject": "Add section about param. benchmarks and export"
+    }
+  ],
+  "reviewed": "2026-11-26: each case's code and doc lines checked by hand; skipped cases say why"
+}

@@ -1,0 +1,15 @@
+{
+  "repo": "np",
+  "cases": [
+    {
+      "name": "releaseDraft",
+      "doc": "readme.md",
+      "change": "ce7e5509ea99c1cc7e2e7b14a28139154a7af6d8",
+      "fix": "1ad227d9c33ac22cf55f0845fa8c295cc6939e03",
+      "commits_between": 20,
+      "change_subject": "Add `--no-release-draft` flag to skip opening a GitHub release draft page (#379)",
+      "fix_subject": "Add missing docs for the `releaseDraft` config"
+    }
+  ],
+  "reviewed": "2026-11-26: each case's code and doc lines checked by hand; skipped cases say why"
+}

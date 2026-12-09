@@ -1,0 +1,89 @@
+{
+  "repo": "fd",
+  "cases": [
+    {
+      "name": "--release",
+      "doc": "README.md",
+      "change": "042959a4afb35c4c5429983ade581b14bb2b90ae",
+      "fix": "d920b76d11ee4f73a76d56cb9159121cf4f1c606",
+      "commits_between": 1970,
+      "change_subject": "Add appveyor.yml file",
+      "fix_subject": "docs: a preloaded allocator conflicts with the bundled jemalloc",
+      "skip": "a build flag (cargo build --release), not one of fd's"
+    },
+    {
+      "name": "--gen-completions",
+      "doc": "README.md",
+      "change": "4e7b403c1fea376f1b5be8cb25e10688a4b120f5",
+      "fix": "4410dda6e467a72391252ade7e5ed51814cace47",
+      "commits_between": 774,
+      "change_subject": "Use clap-derive for option parsing",
+      "fix_subject": "docs: add shell completion generation instructions"
+    },
+    {
+      "name": "--glob",
+      "doc": "README.md",
+      "change": "d5da615c175daf6bee64ff6649336b65dc8d62f5",
+      "fix": "10562204219c5d18879dd7db78712e9837f95d91",
+      "commits_between": 5,
+      "change_subject": "Implement glob-based searches",
+      "fix_subject": "Update USAGE section"
+    },
+    {
+      "name": "--threads",
+      "doc": "README.md",
+      "change": "658a97a94a5c583a21622a58cd827012db8f624d",
+      "fix": "630749f706957635e982267ed9ef3bb2fc9e5e59",
+      "commits_between": 181,
+      "change_subject": "Add svg screencast",
+      "fix_subject": "Clarify statement about number of threads for parallell execution",
+      "skip": "the first code commit found is a screencast SVG, not the change that added the flag"
+    },
+    {
+      "name": "--exec-batch",
+      "doc": "README.md",
+      "change": "45d1b15cffe6ce949cfd96b2072c54db2c39ae20",
+      "fix": "f1ab443dd0f628c66341b4b928b6893d197f6599",
+      "commits_between": 31,
+      "change_subject": "Add support for batch execution of command",
+      "fix_subject": "Update USAGE in README"
+    },
+    {
+      "name": "--changed-within",
+      "doc": "README.md",
+      "change": "54c117d72f8476495d122a24750318d0574beabd",
+      "fix": "c0c38872c4042fbc0627ad4d8c3e7b3c417e7717",
+      "commits_between": 17,
+      "change_subject": "Add support for --changed-before and --changed-with for modification time based search",
+      "fix_subject": "Update usage"
+    },
+    {
+      "name": "--changed-before",
+      "doc": "README.md",
+      "change": "54c117d72f8476495d122a24750318d0574beabd",
+      "fix": "c0c38872c4042fbc0627ad4d8c3e7b3c417e7717",
+      "commits_between": 17,
+      "change_subject": "Add support for --changed-before and --changed-with for modification time based search",
+      "fix_subject": "Update usage"
+    },
+    {
+      "name": "--size",
+      "doc": "README.md",
+      "change": "f01685c63f05d842fc40afd98e4d3b1d1d5d534c",
+      "fix": "67e76b8b5bfbc9574614e52123b2afb0c166e4ac",
+      "commits_between": 16,
+      "change_subject": "Add tests for SizeFilter (--size) fixes sharkdp/fd#289",
+      "fix_subject": "Update USAGE"
+    },
+    {
+      "name": "--exclude",
+      "doc": "README.md",
+      "change": "5ad69fb2fbcb211c6d651c6ddacefb19520f6242",
+      "fix": "7b8d9322ba4377b1a606dc7b8e66a613a44c5ebe",
+      "commits_between": 1,
+      "change_subject": "Add support for exclude-patterns",
+      "fix_subject": "README and man page updates."
+    }
+  ],
+  "reviewed": "2026-11-26: each case's code and doc lines checked by hand; skipped cases say why"
+}

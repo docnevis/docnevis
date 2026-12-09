@@ -1,0 +1,2 @@
+# Keep LF line ends in every checkout (Windows included): tests compare exact text.
+* text=auto eol=lf

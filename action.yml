@@ -1,0 +1,166 @@
+name: DocNevis
+description: Find the docs a code change made outdated, report them on the pull request, and propose fixes.
+# How the Action looks on GitHub Marketplace: a quill ("nevis" is Persian for "writer"), in the
+# logo's green.
+branding:
+  icon: feather
+  color: green
+
+inputs:
+  mode:
+    description: "report: only report. pr: also open or update a pull request on the docs repository with rebuilt sections."
+    default: report
+  fail-on:
+    description: "never, or any: fail this check when docs need attention."
+    default: any
+  ai-fixes:
+    description: "In mode pr, also fix outdated text and add missing sections with AI (true or false)."
+    default: "true"
+  comment:
+    description: Post the report as a comment on the pull request (updated in place on later runs).
+    default: "true"
+  docs-repository:
+    description: "owner/name of the docs repository, when docs live outside this repository."
+    default: ""
+  docs-ref:
+    description: Branch of the docs repository to check and to target with docs PRs.
+    default: ""
+  docs-token:
+    description: "Token that can read the docs repository (and push and open PRs there for mode pr). For a separate docs repository, a fine-grained token with Contents and Pull requests (read and write) on it; the workflow's own token cannot reach another repository."
+    default: ${{ github.token }}
+  args:
+    description: Extra arguments for `docnevis run`, for example `--scratch`.
+    default: ""
+
+outputs:
+  findings:
+    description: Number of findings.
+    value: ${{ steps.run.outputs.findings }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v10.4.2
+      with:
+        # uv 0.13.4+ carries the eMudhra/emSign CA fix.
+        version: "0.13.6"
+        # Its cache is keyed on the user's dependency files (requirements*.txt, uv.lock), which
+        # a JS, Go or C project does not have: every pull request got a "No file matched"
+        # warning annotation. DocNevis's own dependencies are not in the user's repository.
+        enable-cache: false
+
+    - name: Check out the docs repository
+      if: inputs.docs-repository != ''
+      uses: actions/checkout@v7
+      with:
+        repository: ${{ inputs.docs-repository }}
+        ref: ${{ inputs.docs-ref }}
+        token: ${{ inputs.docs-token }}
+        path: .docnevis-docs
+        # The history tells DocNevis's commits on an open docs PR from people's edits.
+        fetch-depth: 0
+
+    - name: Restore cached AI answers
+      uses: actions/cache/restore@v6
+      with:
+        path: .docnevis/cache
+        key: docnevis-${{ runner.os }}-${{ github.sha }}
+        restore-keys: docnevis-${{ runner.os }}-
+
+    - name: Run DocNevis
+      id: run
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.docs-token }}
+        # With a separate docs repo, the AI docs (and docs marked `in: code`) get their pull
+        # request on this repository, opened with the workflow's own token.
+        DOCNEVIS_CODE_TOKEN: ${{ github.token }}
+        MODE: ${{ inputs.mode }}
+        AI_FIXES: ${{ inputs.ai-fixes }}
+        DOCS_REPOSITORY: ${{ inputs.docs-repository }}
+        EXTRA_ARGS: ${{ inputs.args }}
+        EVENT: ${{ github.event_name }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        report="$RUNNER_TEMP/docnevis-report.md"
+        findings="$RUNNER_TEMP/docnevis-findings.json"
+        # --annotations: each open finding also shows on its line in the pull request.
+        args=(run . --mode "$MODE" --report "$report" --json "$findings" --annotations)
+        if [ -n "$DOCS_REPOSITORY" ]; then args+=(--docs .docnevis-docs); fi
+        if [ "$AI_FIXES" != "true" ]; then args+=(--no-ai-fixes); fi
+        # On a pull request, check only what the pull request changes.
+        if [ "$EVENT" = "pull_request" ] && [ -n "$BASE_SHA" ]; then args+=(--from "$BASE_SHA"); fi
+        rc=0
+        # shellcheck disable=SC2086
+        uvx --from "$ACTION_PATH" docnevis "${args[@]}" $EXTRA_ARGS || rc=$?
+        # Exit code 4: no AI credentials at all. GitHub gives pull requests from Dependabot and
+        # from forks no repository secrets, so such a check says so and passes; the run after the
+        # merge checks the docs. On a push it is a real error (the secret is missing).
+        if [ "$rc" -eq 4 ] && [ "$EVENT" = "pull_request" ]; then
+          message="DocNevis did not check this pull request: it has no access to the repository's secrets (GitHub gives none to pull requests from Dependabot or from forks). The run after the merge checks the docs."
+          echo "::notice::$message"
+          printf '## DocNevis\n\n%s\n' "$message" >> "$GITHUB_STEP_SUMMARY"
+          echo "findings=0" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        # Exit code 3: the run stopped at its cost or token limit. Its report says so, and is
+        # shown and commented like any other; a later step fails the check.
+        if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then exit "$rc"; fi
+        cat "$report" >> "$GITHUB_STEP_SUMMARY"
+        echo "report=$report" >> "$GITHUB_OUTPUT"
+        echo "stopped=$([ "$rc" -eq 3 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+        # Findings accepted by a merged "no change needed" decision do not count.
+        echo "findings=$(jq '[.findings[] | select(.accepted == "")] | length' "$findings")" >> "$GITHUB_OUTPUT"
+
+    # Saved even when the run stops on an API error or the check fails on findings: the
+    # answers this run paid for are reused by the next one (actions/cache alone saves only
+    # after a successful job).
+    # Only when there is something to save: a quiet run (everything from stored readings) makes no
+    # AI calls, and saving an empty folder would only print a warning.
+    - name: Save AI answers for the next run
+      if: always() && hashFiles('.docnevis/cache/**') != ''
+      uses: actions/cache/save@v6
+      with:
+        path: .docnevis/cache
+        key: docnevis-${{ runner.os }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+    - name: Comment on the pull request
+      if: github.event_name == 'pull_request' && inputs.comment == 'true' && steps.run.outputs.report != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPORT: ${{ steps.run.outputs.report }}
+        PR: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+      run: |
+        # Update the earlier DocNevis comment instead of adding a new one on every push.
+        id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+          --jq '.[] | select(.body | startswith("<!-- docnevis-report -->")) | .id' | tail -n 1)
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/$REPO/issues/comments/$id" -F "body=@$REPORT" > /dev/null
+        else
+          gh pr comment "$PR" --repo "$REPO" --body-file "$REPORT"
+        fi
+
+    - name: Say when the run stopped at its limit
+      if: steps.run.outputs.stopped == 'true'
+      shell: bash
+      env:
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        message="DocNevis stopped at the run's cost or token limit before it was done (see the job summary). Run the job again to continue: the answers so far are kept. Or raise llm.budget.max_usd_per_run."
+        if [ "$FAIL_ON" = "any" ]; then
+          echo "::error::$message"
+          exit 1
+        fi
+        echo "::warning::$message"
+
+    - name: Fail when docs need attention
+      if: inputs.fail-on == 'any' && steps.run.outputs.findings != '0'
+      shell: bash
+      env:
+        FINDINGS: ${{ steps.run.outputs.findings }}
+      run: |
+        echo "::error::DocNevis found $FINDINGS doc problem(s). See the job summary."
+        exit 1

@@ -1,0 +1,63 @@
+{
+  "repo": "opg-ewbi-operator",
+  "commit": "7dd492a32d2aaab01e752f0ea73ccc11aa157a5c",
+  "made": "drafted from the recipes on 2026-11-26 (`bench.py label`); every kind's names checked against the code by independent searches on 2026-11-26. Loosely defined kinds follow the kind's description in the repository's config.",
+  "kinds": {
+    "k8s_resource": {
+      "exact_fields": [
+        "short_name"
+      ],
+      "items": {
+        "ApplicationDeployment": {
+          "short_name": "appdep"
+        },
+        "ApplicationOnboarding": {
+          "short_name": "apponb"
+        },
+        "Artefact": {
+          "short_name": "art"
+        },
+        "AvailabilityZone": {
+          "short_name": "avazone"
+        },
+        "ConsumptionMonitoring": {
+          "short_name": "rcm"
+        },
+        "Federation": {
+          "short_name": "fed"
+        },
+        "Image": {
+          "short_name": "imgman"
+        }
+      }
+    },
+    "reconciler": {
+      "exact_fields": [
+        "watches"
+      ],
+      "items": {
+        "ApplicationDeploymentReconciler": {
+          "watches": "ApplicationDeployment"
+        },
+        "ApplicationOnboardingReconciler": {
+          "watches": "ApplicationOnboarding"
+        },
+        "ArtefactReconciler": {
+          "watches": "Artefact"
+        },
+        "ConsumptionMonitoringReconciler": {
+          "watches": "ConsumptionMonitoring"
+        },
+        "FederationReconciler": {
+          "watches": "Federation"
+        },
+        "ImageReconciler": {
+          "watches": "Image"
+        },
+        "ZoneReconciler": {
+          "watches": "AvailabilityZone"
+        }
+      }
+    }
+  }
+}

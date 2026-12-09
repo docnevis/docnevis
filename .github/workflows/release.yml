@@ -1,0 +1,151 @@
+name: Release
+
+# Pushing a tag vX.Y.Z publishes that version to PyPI and makes a GitHub release with its
+# changelog section. The steps before tagging are in docs/development.md.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          # uv 0.13.4+ carries the eMudhra/emSign CA fix.
+          version: "0.13.6"
+          # Release builds start from nothing cached.
+          enable-cache: false
+
+      - name: Check the tag, the version and the changelog
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(uv version --short)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The tag $TAG does not match the version in pyproject.toml ($version)."
+            exit 1
+          fi
+          if ! grep -qxF "## $version" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## $version' section."
+            exit 1
+          fi
+          mkdir -p notes
+          awk -v h="## $version" '$0 == h { on = 1; next } on && /^## / { exit } on' \
+            CHANGELOG.md > notes/notes.md
+
+      - name: Install
+        run: uv sync --locked --python 3.14.10
+      - name: Lint, type check and test
+        run: |
+          uv run ruff check src tests bench scripts
+          uv run ruff format --check src tests bench scripts
+          uv run mypy
+          uv run pytest
+
+      - name: Build
+        run: uv build --no-sources
+      - name: Check what was built
+        run: |
+          # Every file in the packages must be a file of the repository, and PyPI must be able
+          # to show the README.
+          uv run --no-project python - <<'EOF'
+          import pathlib, subprocess, sys, tarfile, zipfile
+          tracked = set(subprocess.run(["git", "ls-files"], capture_output=True, text=True,
+                                       check=True).stdout.splitlines())
+          extra = []
+          dist = pathlib.Path("dist")
+          packages = [*dist.glob("*.whl"), *dist.glob("*.tar.gz")]
+          if len(packages) != 2:
+              sys.exit(f"Expected a wheel and an sdist, found {[p.name for p in packages]}")
+          for package in packages:
+              if package.suffix == ".whl":
+                  names = ["src/" + n for n in zipfile.ZipFile(package).namelist()
+                           if ".dist-info/" not in n]
+              else:
+                  with tarfile.open(package) as tar:
+                      names = [m.name.split("/", 1)[1] for m in tar.getmembers()
+                               if m.isfile() and m.name.count("/") and
+                               not m.name.endswith("/PKG-INFO")]
+              extra += [f"{package.name}: {n}" for n in names if n not in tracked]
+          if extra:
+              print("Files that are not in the repository:", *extra, sep="\n  ")
+              sys.exit(1)
+          EOF
+          uvx twine check --strict dist/*
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: notes
+          path: notes/
+
+  # One program per system that needs nothing installed (no Python, no uv).
+  binaries:
+    needs: build
+    uses: ./.github/workflows/binaries.yml
+
+  pypi:
+    # A release is all or nothing: PyPI only once every program built and ran.
+    needs: [build, binaries]
+    runs-on: ubuntu-latest
+    # PyPI trusts this repository, this workflow and this environment (Trusted Publishing),
+    # so no PyPI token is stored anywhere.
+    environment:
+      name: pypi
+      url: https://pypi.org/project/docnevis/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
+
+  github-release:
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: actions/download-artifact@v8
+        with:
+          name: notes
+          path: notes/
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          path: repo
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: binary-*
+          path: binaries/
+          merge-multiple: true
+      - name: Add the programs, their checksums and the install scripts
+        run: |
+          cp binaries/* repo/scripts/install.sh repo/scripts/install.ps1 dist/
+          cd dist
+          sha256sum docnevis-* > SHA256SUMS
+          cat SHA256SUMS
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/* --verify-tag --title "DocNevis ${TAG#v}" --notes-file notes/notes.md

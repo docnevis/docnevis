@@ -1,0 +1,170 @@
+{
+  "repo": "sample-python",
+  "commit": "700988d10b2bbdf85802681ad31e1f9f04a63546",
+  "made": "drafted from the recipes on 2026-11-26 (`bench.py label`); every kind's names checked against the code by independent searches on 2026-11-26. Loosely defined kinds follow the kind's description in the repository's config.",
+  "kinds": {
+    "cli_command": {
+      "exact_fields": [
+        "handler"
+      ],
+      "items": {
+        "add": {
+          "handler": "command_add"
+        },
+        "balance": {
+          "handler": "command_balance"
+        },
+        "budget": {},
+        "count": {
+          "handler": "command_count"
+        },
+        "export": {
+          "handler": "command_export"
+        },
+        "import": {
+          "handler": "command_import"
+        },
+        "list": {
+          "handler": "command_list"
+        },
+        "months": {
+          "handler": "command_months"
+        },
+        "remove": {
+          "handler": "command_remove"
+        },
+        "set": {
+          "handler": "command_budget_set"
+        },
+        "show": {
+          "handler": "command_budget_show"
+        },
+        "summary": {
+          "handler": "command_summary"
+        },
+        "top": {
+          "handler": "command_top"
+        }
+      }
+    },
+    "cli_flag": {
+      "exact_fields": [
+        "command",
+        "default",
+        "type"
+      ],
+      "items": {
+        "--category": {
+          "command": "list"
+        },
+        "--count": {
+          "command": "top",
+          "default": "3",
+          "type": "int"
+        },
+        "--date": {
+          "command": "add",
+          "default": "None",
+          "type": "_date_argument"
+        },
+        "--description": {
+          "command": "add",
+          "default": "\"\""
+        },
+        "--file": {
+          "default": "None",
+          "type": "Path"
+        },
+        "--from": {
+          "command": "list",
+          "type": "_date_argument"
+        },
+        "--income": {
+          "command": "add"
+        },
+        "--kind": {
+          "command": "list"
+        },
+        "--max": {
+          "command": "list",
+          "type": "int"
+        },
+        "--month": {
+          "command": "summary",
+          "type": "_month_argument"
+        },
+        "--search": {
+          "command": "list"
+        },
+        "--skip-invalid": {
+          "command": "import"
+        },
+        "--to": {
+          "command": "list",
+          "type": "_date_argument"
+        },
+        "--version": {},
+        "amount": {
+          "command": "add"
+        },
+        "category": {
+          "command": "add"
+        },
+        "csv_path": {
+          "command": "import",
+          "type": "Path"
+        },
+        "limit": {
+          "command": "set"
+        },
+        "transaction_id": {
+          "command": "remove"
+        }
+      }
+    },
+    "data_model": {
+      "exact_fields": [],
+      "items": {
+        "Budget": {},
+        "Transaction": {}
+      }
+    },
+    "csv_column": {
+      "exact_fields": [],
+      "items": {
+        "amount": {},
+        "category": {},
+        "date": {},
+        "description": {},
+        "kind": {}
+      }
+    },
+    "report_type": {
+      "exact_fields": [],
+      "items": {
+        "format_budget_report": {},
+        "format_monthly_summary": {},
+        "format_transactions": {}
+      }
+    },
+    "storage_setting": {
+      "exact_fields": [
+        "default"
+      ],
+      "items": {
+        "DEFAULT_FILENAME": {
+          "default": ".ledger.json"
+        },
+        "ENCODING": {
+          "default": "utf-8"
+        },
+        "FORMAT_VERSION": {
+          "default": "1"
+        },
+        "PATH_ENVIRONMENT_VARIABLE": {
+          "default": "LEDGER_FILE"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,196 @@
+# DocNevis recipes: search rules written by AI and accepted only after they
+# reproduced the AI's verified facts exactly.
+# Re-learn with `docnevis recipes learn`.
+version: 1
+recipes:
+- fact_type: cli_command
+  glob: src/docnevis/cli.py
+  pattern: ^@(?P<parent>[a-z]*?)_?app\.command\("(?P<name>[^"]+)"\)\n(?:async )?def \w+\((?:.|\n(?![@\w]))*?\) -> None:\n[ ]+"""(?P<description>[\s\S]*?)"""
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: d074c2a1acc1ea74ce7edf8d711137f599b3d114
+    facts: 14
+    date: '2026-12-03'
+- fact_type: cli_command
+  glob: src/docnevis/cli.py
+  pattern: ^@(?P<parent>[a-z]*?)_?app\.command\(\)\n(?:async )?def (?P<name>\w+)\((?:.|\n(?![@\w]))*?\) -> None:\n[ ]+"""(?P<description>[\s\S]*?)"""
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: d074c2a1acc1ea74ce7edf8d711137f599b3d114
+    facts: 14
+    date: '2026-12-03'
+- fact_type: env_var
+  glob: src/docnevis/**
+  pattern: '^[ \t]*if os\.environ\.get\("(?P<name>DOCNEVIS_[A-Z0-9_]+)"\):'
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 41cc97fa1e637dafb0d1c2885bf4197b491d9f89
+    facts: 2
+    date: '2026-12-03'
+- fact_type: env_var
+  glob: src/docnevis/**
+  pattern: ^[A-Z][A-Z0-9_]*_ENV = "(?P<name>DOCNEVIS_[A-Z0-9_]+)"
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: 41cc97fa1e637dafb0d1c2885bf4197b491d9f89
+    facts: 2
+    date: '2026-12-03'
+- fact_type: action_input
+  glob: action.yml
+  pattern: '^  (?P<name>[A-Za-z0-9_-]+):[ \t]*\n    description:[ \t]*(?:"(?P<description>[^"\n]*)"|(?P<description>[^"\n][^\n]*?))[ \t]*\n(?:    required:[ \t]*["'']?(?P<required>true|false)["'']?[ \t]*\n)?    default:[ \t]*(?:"(?P<default>[^"\n]*)"|(?P<default>[^"\n][^\n]*?))[ \t]*$'
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: d074c2a1acc1ea74ce7edf8d711137f599b3d114
+    facts: 8
+    date: '2026-12-03'
+- fact_type: llm_provider_type
+  glob: src/docnevis/config.py
+  pattern: (?<=^BUILTIN_PROVIDERS = \([^)\n]*)"(?P<name>[^"\n]+)"
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: d074c2a1acc1ea74ce7edf8d711137f599b3d114
+    facts: 3
+    date: '2026-12-03'
+- fact_type: llm_provider_type
+  glob: src/docnevis/llm/*.py
+  pattern: ^[ \t]+kind = "(?P<name>[^"\n]+)"
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: d074c2a1acc1ea74ce7edf8d711137f599b3d114
+    facts: 3
+    date: '2026-12-03'
+- fact_type: config_setting
+  glob: src/docnevis/config.py
+  pattern: '^    (?!\w+: \w+Config\b)(?![^\n]*\balias=)(?![^\n]*= \{)(?![^\n]*,[ \t]*$)(?P<name>[a-z]\w*): \S'
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: d074c2a1acc1ea74ce7edf8d711137f599b3d114
+    facts: 61
+    date: '2026-12-03'
+- fact_type: config_setting
+  glob: src/docnevis/config.py
+  pattern: '^    [a-z]\w*: [^\n]*\balias="(?P<name>[^"]+)"'
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: d074c2a1acc1ea74ce7edf8d711137f599b3d114
+    facts: 61
+    date: '2026-12-03'
+- fact_type: cli_option
+  glob: src/docnevis/cli.py
+  pattern: '^(?=    \w+: Annotated\[)(?<=^@app\.command\((?:"(?P<cmd>[\w-]+)"\)\ndef \w+|\)\ndef (?P<cmd>\w+))\(\n(?:    .*\n)*)    \w+: Annotated\[\s*[\w\[\]| .]+,\s*typer\.Option\((?![^\]]*\bhidden=True)\s*"(?P<name>--[\w-]+)[^\]]*\](?:\s*=\s*"?(?P<default>[^"\s,)]+))?'
+  exclude: {}
+  field_formats:
+    command: '{cmd|kebab}'
+  written_by: claude-opus-5-5
+  verified:
+    commit: 41cc97fa1e637dafb0d1c2885bf4197b491d9f89
+    facts: 63
+    date: '2026-12-03'
+- fact_type: cli_option
+  glob: src/docnevis/cli.py
+  pattern: '^(?=    \w+: Annotated\[)(?<=^@app\.command\((?:"(?P<cmd>[\w-]+)"\)\ndef \w+|\)\ndef (?P<cmd>\w+))\(\n(?:    .*\n)*)    (?P<param>\w+): Annotated\[\s*[\w\[\]| .]+,\s*typer\.Option\((?![^\]]*\bhidden=True)\s*[^\s"][^\]]*\](?:\s*=\s*"?(?P<default>[^"\s,)]+))?'
+  exclude: {}
+  name_format: --{param|kebab}
+  field_formats:
+    command: '{cmd|kebab}'
+  written_by: claude-opus-5-5
+  verified:
+    commit: 41cc97fa1e637dafb0d1c2885bf4197b491d9f89
+    facts: 63
+    date: '2026-12-03'
+- fact_type: cli_option
+  glob: src/docnevis/cli.py
+  pattern: '(?<=[(\s])(?=\w+: [A-Z])(?<=^@app\.command\((?:"(?P<cmd>[\w-]+)"\)\ndef \w+|\)\ndef (?P<cmd>\w+))\((?:[^\n]*|\n(?:    .*\n)*    ))\w+: (?P<alias>[A-Z]\w*)\b(?:(?=[\s\S]*?^(?P=alias) = Annotated\[\s*[\w\[\]| .]+,\s*typer\.Option\(\s*"(?P<name>--[\w-]+))|(?<=^(?P=alias) = Annotated\[\s*[\w\[\]| .]+,\s*typer\.Option\(\s*"(?P<name>--[\w-]+)[^\w-][\s\S]*))(?:\s*=\s*"?(?P<default>[^"\s,)]+))?'
+  exclude: {}
+  field_formats:
+    command: '{cmd|kebab}'
+  written_by: claude-opus-5-5
+  verified:
+    commit: 41cc97fa1e637dafb0d1c2885bf4197b491d9f89
+    facts: 63
+    date: '2026-12-03'
+- fact_type: cli_option
+  glob: src/docnevis/cli.py
+  pattern: '(?<=[(\s])(?=\w+: [A-Z])(?<=^@app\.command\((?:"(?P<cmd>[\w-]+)"\)\ndef \w+|\)\ndef (?P<cmd>\w+))\((?:[^\n]*|\n(?:    .*\n)*    ))(?P<param>\w+): (?P<alias>[A-Z]\w*)\b(?:(?=[\s\S]*?^(?P=alias) = Annotated\[\s*[\w\[\]| .]+,\s*typer\.Option\(\s*[^\s"])|(?<=^(?P=alias) = Annotated\[\s*[\w\[\]| .]+,\s*typer\.Option\(\s*[^\s"][\s\S]*))(?:\s*=\s*"?(?P<default>[^"\s,)]+))?'
+  exclude: {}
+  name_format: --{param|kebab}
+  field_formats:
+    command: '{cmd|kebab}'
+  written_by: claude-opus-5-5
+  verified:
+    commit: 41cc97fa1e637dafb0d1c2885bf4197b491d9f89
+    facts: 63
+    date: '2026-12-03'
+- fact_type: cli_option
+  glob: src/docnevis/cli.py
+  pattern: '^(?=    \w+: Annotated\[)(?<=^@(?P<parent>\w+)_app\.command\("(?P<sub>[\w-]+)"\)\ndef \w+\(\n(?:    .*\n)*)    \w+: Annotated\[\s*[\w\[\]| .]+,\s*typer\.Option\((?![^\]]*\bhidden=True)\s*"(?P<name>--[\w-]+)[^\]]*\](?:\s*=\s*"?(?P<default>[^"\s,)]+))?'
+  exclude: {}
+  field_formats:
+    command: '{parent} {sub}'
+  written_by: claude-opus-5-5
+  verified:
+    commit: 41cc97fa1e637dafb0d1c2885bf4197b491d9f89
+    facts: 63
+    date: '2026-12-03'
+- fact_type: cli_option
+  glob: src/docnevis/cli.py
+  pattern: '^(?=    \w+: Annotated\[)(?<=^@(?P<parent>\w+)_app\.command\("(?P<sub>[\w-]+)"\)\ndef \w+\(\n(?:    .*\n)*)    (?P<param>\w+): Annotated\[\s*[\w\[\]| .]+,\s*typer\.Option\((?![^\]]*\bhidden=True)\s*[^\s"][^\]]*\](?:\s*=\s*"?(?P<default>[^"\s,)]+))?'
+  exclude: {}
+  name_format: --{param|kebab}
+  field_formats:
+    command: '{parent} {sub}'
+  written_by: claude-opus-5-5
+  verified:
+    commit: 41cc97fa1e637dafb0d1c2885bf4197b491d9f89
+    facts: 63
+    date: '2026-12-03'
+- fact_type: cli_option
+  glob: src/docnevis/cli.py
+  pattern: '(?<=[(\s])(?=\w+: [A-Z])(?<=^@(?P<parent>\w+)_app\.command\("(?P<sub>[\w-]+)"\)\ndef \w+\((?:[^\n]*|\n(?:    .*\n)*    ))\w+: (?P<alias>[A-Z]\w*)\b(?:(?=[\s\S]*?^(?P=alias) = Annotated\[\s*[\w\[\]| .]+,\s*typer\.Option\(\s*"(?P<name>--[\w-]+))|(?<=^(?P=alias) = Annotated\[\s*[\w\[\]| .]+,\s*typer\.Option\(\s*"(?P<name>--[\w-]+)[^\w-][\s\S]*))(?:\s*=\s*"?(?P<default>[^"\s,)]+))?'
+  exclude: {}
+  field_formats:
+    command: '{parent} {sub}'
+  written_by: claude-opus-5-5
+  verified:
+    commit: 41cc97fa1e637dafb0d1c2885bf4197b491d9f89
+    facts: 63
+    date: '2026-12-03'
+- fact_type: cli_option
+  glob: src/docnevis/cli.py
+  pattern: '(?<=[(\s])(?=\w+: [A-Z])(?<=^@(?P<parent>\w+)_app\.command\("(?P<sub>[\w-]+)"\)\ndef \w+\((?:[^\n]*|\n(?:    .*\n)*    ))(?P<param>\w+): (?P<alias>[A-Z]\w*)\b(?:(?=[\s\S]*?^(?P=alias) = Annotated\[\s*[\w\[\]| .]+,\s*typer\.Option\(\s*[^\s"])|(?<=^(?P=alias) = Annotated\[\s*[\w\[\]| .]+,\s*typer\.Option\(\s*[^\s"][\s\S]*))(?:\s*=\s*"?(?P<default>[^"\s,)]+))?'
+  exclude: {}
+  name_format: --{param|kebab}
+  field_formats:
+    command: '{parent} {sub}'
+  written_by: claude-opus-5-5
+  verified:
+    commit: 41cc97fa1e637dafb0d1c2885bf4197b491d9f89
+    facts: 63
+    date: '2026-12-03'
+- fact_type: install_variable
+  glob: scripts/install.ps1
+  pattern: \bif \(\$env:(?P<name>[A-Z][A-Z0-9_]*)\)
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: a7423ac169cb2bde2082eb07808cc586f99c2d63
+    facts: 3
+    date: '2026-12-05'
+- fact_type: install_variable
+  glob: scripts/install.sh
+  pattern: \$\{(?P<name>[A-Z][A-Z0-9_]*):-
+  exclude: {}
+  written_by: claude-opus-5-5
+  verified:
+    commit: a7423ac169cb2bde2082eb07808cc586f99c2d63
+    facts: 3
+    date: '2026-12-05'

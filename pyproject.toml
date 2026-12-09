@@ -1,0 +1,114 @@
+[project]
+name = "docnevis"
+version = "0.1.9"
+description = "AI-maintained documentation that follows your code: finds docs a commit makes outdated and proposes fixes."
+dynamic = ["readme"]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "Kazem Bigdeli" }]
+keywords = ["documentation", "docs", "ai", "llm", "drift", "git"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Operating System :: OS Independent",
+    "Topic :: Documentation",
+    "Topic :: Software Development :: Documentation",
+]
+dependencies = [
+    "anthropic>=2.3",
+    # Same HTTP stack the anthropic SDK uses; we call Ollama/OpenAI-compatible servers with it.
+    "httpx2>=2.16",
+    "jinja2>=3.1.6",
+    "pydantic>=2.14",
+    "pyyaml>=6.0.3",
+    # Recipes are regexes written by AI; this engine supports a per-match timeout.
+    "regex>=2026.9.29",
+    "rich>=13.7",
+    "typer>=0.27",
+    # Floor set by the eMudhra/emSign CA incident (Oct 2026).
+    "certifi>=2026.10.19",
+]
+
+[project.urls]
+Homepage = "https://github.com/docnevis/docnevis"
+Documentation = "https://github.com/docnevis/docnevis/tree/main/docs"
+Changelog = "https://github.com/docnevis/docnevis/blob/main/CHANGELOG.md"
+Issues = "https://github.com/docnevis/docnevis/issues"
+
+[project.scripts]
+docnevis = "docnevis.cli:entry"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.140",
+    "mypy>=2.4",
+    "pytest>=9.2",
+    "pytest-cov>=7.0",
+    "ruff>=0.17",
+    "types-pyyaml>=6.0.12",
+    "types-regex>=2026.9.29",
+]
+
+[build-system]
+requires = ["hatchling>=1.33", "hatch-fancy-pypi-readme>=25.1"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/docnevis"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src", "tests", "docs", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml", "uv.lock"]
+
+# PyPI shows the README without the repository around it, so its relative links (docs/,
+# CONTRIBUTING.md, LICENSE) point into the repository on GitHub there.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?!https?://|#)([^)]+)\)'
+replacement = '](https://github.com/docnevis/docnevis/blob/main/\1)'
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "PLW1514"]
+# PLW1514 is a preview rule: only the rules named here are taken from preview.
+preview = true
+explicit-preview-rules = true
+
+[tool.ruff.lint.per-file-ignores]
+# Every file DocNevis reads or writes names its encoding (PLW1514), or Windows would use its
+# code page. Tests and bench tools run in Python's UTF-8 mode in CI instead.
+"tests/**" = ["PLW1514"]
+"bench/**" = ["PLW1514"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["docnevis"]
+branch = true
+
+[tool.coverage.report]
+# CI fails when coverage drops below this (lines and branches together).
+fail_under = 90
+show_missing = true
+skip_covered = true

@@ -1,0 +1,31 @@
+name: CI (macOS)
+
+# The tests on macOS, apart from the main CI, started only by hand (Actions tab, or
+# `gh workflow run ci-macos.yml`): GitHub's free Macs are often queued for many minutes, and
+# nothing waits for them. Macs install DocNevis from PyPI (uv or pipx), the same package the
+# Linux tests check.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14.10"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.6"
+      - name: Install
+        run: uv sync --locked --python ${{ matrix.python }}
+      - name: Test
+        run: uv run pytest

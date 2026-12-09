@@ -1,0 +1,35 @@
+# Changelog
+
+What changed in each release of DocNevis. Versions follow the rules in
+[docs/development.md](docs/development.md#versions-and-releases).
+
+## 0.1.9
+
+The first release.
+
+What it does:
+
+- **Checks:** `docnevis check` finds docs a change made outdated (lists and tables that leave
+  out items, names the code no longer has, changed values, items no doc mentions, missing
+  sections, moved paths, stale docs for AI agents), for a whole repository or only what a
+  change caused.
+- **Fixes:** `docnevis run --mode write|pr` rebuilds generated sections from the code, makes
+  small AI edits to sentences (with their sources), writes sections for new items in the style
+  of their neighbours, and opens one docs pull request. `docnevis generate` writes pages for
+  kinds of items no doc covers.
+- **Keeps the AI honest:** every fact carries a quote of the code that is checked; every name,
+  path and link the AI writes must exist in the project; recipes (search rules the AI writes
+  and DocNevis tests) read known patterns exactly and for free; stored readings make runs
+  repeatable.
+- **Docs for AI agents:** `AGENTS.md`, `CLAUDE.md`, `llms.txt`, `llms-full.txt` and a context
+  card per module (`docnevis ai-docs`).
+- **Setup:** `docnevis init` proposes the config, marks the tables and lists it can keep up to
+  date, plans missing pages and adds the GitHub workflow; `docnevis estimate` and
+  `docnevis doctor` before the first run.
+- **GitHub Action:** checks every pull request (summary, comment, annotations on the doc
+  lines) and opens a docs pull request after each merge; docs may live in another repository.
+- **Install:** one line installs a single program for Linux or Windows that needs nothing else
+  (no Python); on macOS, or anywhere, `uv tool install docnevis` or `pipx install docnevis`.
+- **Formats and models:** Markdown, reStructuredText and AsciiDoc; Claude through the API (with
+  the Batch API for big runs) or local models through Ollama and OpenAI-compatible servers,
+  with a `local-only` privacy mode; provider plugins.

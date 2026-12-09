@@ -1,0 +1,149 @@
+# Coding tasks for `agents.py`: each is done by a coding agent in a fresh copy of the sample,
+# once with the docs for AI agents (AGENTS.md, CLAUDE.md, the cards, the llms files) and once
+# without them (the README and docs/ stay). `check` is a script in agent-checks/, run in the
+# copy afterwards; the agent never sees it. Exit 0 means the task was done.
+# The samples are used as they were on 2026-11-13 (the commit tagged bench-2026-11-13 in each).
+repos:
+  - name: sample-c
+    github: docnevis/sample-c
+    commit: 24b6ce7193f396b81426412280ca8c5fc038c147
+  - name: sample-js
+    github: docnevis/sample-js
+    commit: 486229e00d8c743a4b8cbac6d4e133e27dee09fe
+  - name: sample-python
+    github: docnevis/sample-python
+    commit: 700988d10b2bbdf85802681ad31e1f9f04a63546
+  - name: sample-go
+    github: docnevis/sample-go
+    commit: b3e36b39e3f87826e187667c6011410079c61a08
+  - name: opg-ewbi-operator
+    github: neonephos-katalis/opg-ewbi-operator
+    commit: 7dd492a32d2aaab01e752f0ea73ccc11aa157a5c
+    # No AI docs of its own: written by DocNevis on this commit (bench/configs/), kept here.
+    ai_docs: agents/opg-ewbi-operator-ai-docs
+tasks:
+  - id: c-incr
+    repo: sample-c
+    kind: feature
+    prompt: >-
+      Add a store command INCR <key>. If the key's value is an integer, add 1 to it and store
+      the result; if the key does not exist, set it to 1. Reply with the new value. If the
+      value is not an integer, reply with an error and leave the value unchanged. INCR must
+      be listed by HELP. Add tests for it to the existing tests and make sure all tests pass.
+    check: c-incr.sh
+  - id: c-total
+    repo: sample-c
+    kind: feature
+    prompt: >-
+      Add a public library function `size_t kv_total_length(const kv_store *store)` that
+      returns the sum of the lengths of all stored values (0 for an empty store). Declare it
+      in the public header next to the other store functions, add a test for it, and make
+      sure all tests pass.
+    check: c-total.sh
+  - id: c-ask
+    repo: sample-c
+    kind: question
+    prompt: >-
+      Do not change any code. Answer in a new file ANSWER.md: (1) how does SAVE make sure a
+      crash in the middle cannot leave a half-written data file, and (2) what is the largest
+      key or value length the data file format accepts (name the constant and its value)?
+    check: c-ask.sh
+  - id: js-tagged
+    repo: sample-js
+    kind: feature
+    prompt: >-
+      Add a command `taskflow tagged <tag>` that lists the open tasks that have that tag, in
+      the same format as `taskflow list`. When no open task has the tag, print
+      `No tasks tagged <tag>`. Show it in the usage text, add tests, and make sure all tests
+      pass (`node --test`).
+    check: js-tagged.sh
+  - id: js-limit
+    repo: sample-js
+    kind: feature
+    prompt: >-
+      Add an option `--limit <n>` to `taskflow list` that shows at most n tasks (after any
+      sorting and filtering). A limit that is not a positive whole number is an error. Show
+      it in the usage text, add tests, and make sure all tests pass (`node --test`).
+    check: js-limit.sh
+  - id: js-ask
+    repo: sample-js
+    kind: question
+    prompt: >-
+      Do not change any code. Answer in a new file ANSWER.md: where are tasks stored by
+      default, which environment variable changes that, and how is the file written so that
+      a crash cannot leave it half-written?
+    check: js-ask.sh
+  - id: py-average
+    repo: sample-python
+    kind: feature
+    prompt: >-
+      Add a command `ledger average` that prints the average amount of the expenses (not
+      income) with two decimals, for example `9.75`, and an option `--category NAME` to
+      average only that category. When there are no matching expenses, print
+      `No expenses`. Add tests and make sure all tests pass
+      (`PYTHONPATH=src python3 -m unittest discover -s test`).
+    check: py-average.sh
+  - id: py-decimals
+    repo: sample-python
+    kind: feature
+    prompt: >-
+      `ledger add` silently rounds an amount such as 1.234 to 1.23. Make it reject amounts
+      with more than two decimal places instead: an error message that says so, a non-zero
+      exit status, and nothing added. Add tests and make sure all tests pass
+      (`PYTHONPATH=src python3 -m unittest discover -s test`).
+    check: py-decimals.sh
+  - id: py-ask
+    repo: sample-python
+    kind: question
+    prompt: >-
+      Do not change any code. Answer in a new file ANSWER.md: where does ledger keep its data
+      by default, which environment variable changes that, how is the file written so that a
+      crash cannot leave it half-written, and which columns does `ledger export` write, in
+      order?
+    check: py-ask.sh
+  - id: go-count
+    repo: sample-go
+    kind: feature
+    prompt: >-
+      Add a route `GET /notes/count` that returns `{"count": n}` with the number of notes,
+      add tests, and make sure all tests pass (`go test ./...`).
+    check: go-count.sh
+  - id: go-maxbody
+    repo: sample-go
+    kind: feature
+    prompt: >-
+      The request body limit is a constant. Make it a command-line flag `-max-body` (in
+      bytes, default unchanged); larger request bodies must still get 413. Add tests and make
+      sure all tests pass (`go test ./...`).
+    check: go-maxbody.sh
+  - id: go-ask
+    repo: sample-go
+    kind: question
+    prompt: >-
+      Do not change any code. Answer in a new file ANSWER.md: which HTTP status codes does
+      the API return for (1) creating a note with an empty title, (2) getting a note that
+      does not exist, (3) a request body sent without the application/json content type, and
+      (4) a request body over the size limit, and what is that limit?
+    check: go-ask.sh
+  - id: op-finalizer
+    repo: opg-ewbi-operator
+    kind: question
+    prompt: >-
+      Do not change any code. Answer in a new file ANSWER.md: which finalizer string does
+      the operator put on ConsumptionMonitoring objects, and in which file is it defined?
+    check: op-finalizer.sh
+  - id: op-relation
+    repo: opg-ewbi-operator
+    kind: question
+    prompt: >-
+      Do not change any code. Answer in a new file ANSWER.md: which label key on the
+      operator's resources says whether a federation is on the host or the guest side, and
+      what are its possible values?
+    check: op-relation.sh
+  - id: op-client
+    repo: opg-ewbi-operator
+    kind: question
+    prompt: >-
+      Do not change any code. Answer in a new file ANSWER.md: where is the generated client
+      for the EWBI REST API, and which tool and version generated it?
+    check: op-client.sh

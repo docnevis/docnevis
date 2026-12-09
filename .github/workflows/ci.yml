@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          # uv 0.13.4+ carries the eMudhra/emSign CA fix.
+          version: "0.13.6"
+      - name: Install
+        run: uv sync --locked --python 3.14.10
+      - name: Lint
+        run: |
+          uv run ruff check src tests bench scripts
+          uv run ruff format --check src tests bench scripts
+      - name: Type check
+        run: uv run mypy
+
+  test:
+    runs-on: ${{ matrix.os }}
+    env:
+      # The tests write their fixtures without naming an encoding; DocNevis itself always
+      # names one (ruff PLW1514), so this changes nothing it does.
+      PYTHONUTF8: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.12 is the oldest supported Python and 3.15.2 the newest; 3.14.10 is the pinned
+        # dev version. 3.14.10+ and 3.15.2+ have the eMudhra CA fix.
+        # Windows runs in its own job below, macOS in its own workflow (ci-macos.yml).
+        os: [ubuntu-latest]
+        python: ["3.12", "3.13", "3.14.10", "3.15.2"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.6"
+      - name: Install
+        run: uv sync --locked --python ${{ matrix.python }}
+      - name: Test
+        if: ${{ !(matrix.os == 'ubuntu-latest' && matrix.python == '3.14.10') }}
+        run: uv run pytest
+      - name: Test, with coverage (fails under the floor in pyproject.toml)
+        if: ${{ matrix.os == 'ubuntu-latest' && matrix.python == '3.14.10' }}
+        run: uv run pytest --cov
+
+  test-windows:
+    # Free on a public repository; on a private one GitHub counts each minute twice against the
+    # included minutes, so it runs there only when started by hand.
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14.10"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.6"
+      - name: Install
+        run: uv sync --locked --python ${{ matrix.python }}
+      - name: Test
+        run: uv run pytest
